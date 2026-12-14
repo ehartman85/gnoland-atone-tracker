@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gno.land &amp; AtomOne — Community Progress Pulse</title>
+  <title>Gno.land &amp; AtomOne — Community Progress Pulse &amp; Live Block Explorer</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Editorial & Humanist Fonts: Fraunces (serif), Plus Jakarta Sans (sans), JetBrains Mono (dev view only) -->
+  <!-- Editorial & Humanist Fonts: Fraunces (serif), Plus Jakarta Sans (sans), JetBrains Mono (hashes/dev view) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -24,13 +24,20 @@
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            ivory: '#FAF8F5',
+            ivory: '#FAF8F4',
+            warmBorder: '#E8E3D9',
+            ink: '#1F1E1C',
+            muted: '#6B665E',
             charcoal: '#181615',
             charcoalCard: '#221F1D',
+            gnoSage: '#2D6A4F',
+            gnoTint: '#E9F5EE',
+            atoneTerra: '#9B4D2B',
+            atoneTint: '#FBF0EA',
           },
           boxShadow: {
-            soft: '0 8px 30px rgba(28, 25, 23, 0.045)',
-            softHover: '0 12px 36px rgba(28, 25, 23, 0.08)',
+            soft: '0 8px 30px rgba(31, 30, 28, 0.045)',
+            softHover: '0 12px 36px rgba(31, 30, 28, 0.085)',
           },
         },
       },
@@ -40,72 +47,77 @@
   <style>
     /* Gentle scrollbars matching warm ivory / charcoal themes */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #FAF8F5; }
-    ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
+    ::-webkit-scrollbar-track { background: #FAF8F4; }
+    ::-webkit-scrollbar-thumb { background: #D6D0C4; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B0A899; }
     .dark ::-webkit-scrollbar-track { background: #181615; }
     .dark ::-webkit-scrollbar-thumb { background: #36322F; }
     .dark ::-webkit-scrollbar-thumb:hover { background: #4F4945; }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: softPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
   </style>
 </head>
-<body class="bg-ivory text-stone-900 dark:bg-charcoal dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-teal-200/70 selection:text-teal-900 dark:selection:bg-teal-700/40 dark:selection:text-teal-100">
+<body class="bg-ivory text-ink dark:bg-charcoal dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-emerald-200/70 selection:text-emerald-950 dark:selection:bg-emerald-700/40 dark:selection:text-emerald-100">
 
   <!-- ======================================================================= -->
-  <!-- TOP NAVIGATION BAR                                                      -->
+  <!-- TOP NAVIGATION HEADER                                                   -->
   <!-- ======================================================================= -->
-  <header class="sticky top-0 z-30 bg-ivory/90 dark:bg-charcoal/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80 transition-colors">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+  <header class="sticky top-0 z-30 bg-ivory/92 dark:bg-charcoal/92 backdrop-blur-md border-b border-warmBorder dark:border-stone-800/80 transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
 
-        <!-- Brand & Title -->
+      <!-- Row 1: Brand + Primary Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- Brand & Subtitle -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-100 via-amber-50 to-indigo-100 dark:from-teal-900/50 dark:via-stone-800 dark:to-indigo-900/50 border border-stone-200/80 dark:border-stone-700/60 flex items-center justify-center shadow-sm shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gnoTint via-amber-50 to-atoneTint dark:from-emerald-950/60 dark:via-stone-800 dark:to-orange-950/60 border border-warmBorder dark:border-stone-700/60 flex items-center justify-center shadow-sm shrink-0">
               <span class="text-xl" aria-hidden="true">🌱</span>
             </div>
             <div>
-              <h1 class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-50 leading-none">
-                Community Progress Pulse
+              <h1 class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-ink dark:text-stone-50 leading-none">
+                Gno.land &amp; AtomOne
               </h1>
-              <p class="text-xs sm:text-[13px] text-stone-500 dark:text-stone-400 mt-1 flex items-center gap-2">
-                <span>Gno.land &amp; AtomOne</span>
-                <span class="text-stone-300 dark:text-stone-600">•</span>
-                <span id="lastUpdatedLabel">Checking live updates…</span>
+              <p class="text-xs sm:text-[13px] text-muted dark:text-stone-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span>Community Progress Pulse &amp; Live Block Explorer</span>
+                <span class="text-stone-300 dark:text-stone-600 hidden sm:inline">•</span>
+                <span id="lastUpdatedLabel" class="hidden sm:inline">Checking live updates…</span>
               </p>
             </div>
           </div>
 
-          <!-- Mobile Theme + Settings -->
-          <div class="flex lg:hidden items-center gap-2">
-            <button id="themeToggleMobile" aria-label="Toggle theme" class="p-2.5 rounded-full bg-white dark:bg-charcoalCard border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 shadow-sm">
-              <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-              <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-            </button>
-            <button id="openSettingsMobile" aria-label="Open Settings" class="p-2.5 rounded-full bg-white dark:bg-charcoalCard border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </button>
-          </div>
+          <!-- Mobile Settings Gear -->
+          <button id="openSettingsMobile" aria-label="Open Settings" class="lg:hidden relative p-2.5 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-muted dark:text-stone-300 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span id="settingsDotMobile" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600"></span>
+          </button>
         </div>
 
-        <!-- Center & Right Controls -->
+        <!-- Right Controls: Ecosystem Filter + Audience Toggle + Settings -->
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- Ecosystem Filter Pills -->
-          <div class="flex items-center bg-stone-200/70 dark:bg-stone-800/80 p-1 rounded-full w-full sm:w-auto">
+          <div class="flex items-center bg-[#EFECE5] dark:bg-stone-800/80 p-1 rounded-full w-full sm:w-auto">
             <button data-eco-filter="both" class="eco-filter-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">
               Both Ecosystems
             </button>
             <button data-eco-filter="gno" class="eco-filter-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+              <span class="w-2 h-2 rounded-full bg-gnoSage dark:bg-emerald-400"></span>
               Gno.land
             </button>
             <button data-eco-filter="atomone" class="eco-filter-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400"></span>
+              <span class="w-2 h-2 rounded-full bg-atoneTerra dark:bg-orange-400"></span>
               AtomOne
             </button>
           </div>
 
-          <!-- Simple / Developer View Pill Toggle -->
-          <div class="flex items-center bg-stone-200/70 dark:bg-stone-800/80 p-1 rounded-full w-full sm:w-auto">
+          <!-- Simple / Developer View Toggle (relevant to GitHub Pulse) -->
+          <div id="audienceToggleWrap" class="flex items-center bg-[#EFECE5] dark:bg-stone-800/80 p-1 rounded-full w-full sm:w-auto">
             <button data-audience="simple" class="audience-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">
               Simple View
             </button>
@@ -114,18 +126,25 @@
             </button>
           </div>
 
-          <!-- Desktop Theme Toggle -->
-          <button id="themeToggleDesktop" title="Switch light / dark theme" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full bg-white hover:bg-stone-100 dark:bg-charcoalCard dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 shadow-sm transition-colors">
-            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
-
           <!-- Desktop Settings Gear -->
-          <button id="openSettingsDesktop" title="Settings & GitHub Token" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full bg-white hover:bg-stone-100 dark:bg-charcoalCard dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 shadow-sm transition-colors relative">
+          <button id="openSettingsDesktop" title="Settings, Theme & Custom RPCs" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full bg-white hover:bg-stone-100 dark:bg-charcoalCard dark:hover:bg-stone-800 border border-warmBorder dark:border-stone-700 text-muted dark:text-stone-300 shadow-sm transition-colors relative">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span id="settingsDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-teal-500"></span>
+            <span id="settingsDotDesktop" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600"></span>
           </button>
         </div>
+      </div>
+
+      <!-- Row 2: Primary View Tabs ("Community Pulse" vs "Block Explorer") -->
+      <div class="flex items-center gap-2 pt-1 border-t border-warmBorder/70 dark:border-stone-800/70">
+        <button data-main-tab="pulse" class="main-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <span>✨</span>
+          <span>Community Pulse</span>
+        </button>
+        <button data-main-tab="explorer" class="main-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🧱</span>
+          <span>Block Explorer</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -140,7 +159,7 @@
         <div>
           <h3 class="font-serif text-base font-semibold text-amber-950 dark:text-amber-200">GitHub is taking a quick coffee break</h3>
           <p class="text-sm text-amber-900/80 dark:text-amber-200/80 mt-0.5 leading-relaxed">
-            Public GitHub visitors share a limit of 60 checks per hour. We're showing your most recently saved updates below. You can wait a few minutes or add a free GitHub token in Settings for 5,000 checks/hour.
+            Public GitHub visitors share a limit of 60 checks per hour. We're showing your most recently saved updates below. Add a free GitHub token in Settings for 5,000 checks/hour.
           </p>
         </div>
       </div>
@@ -151,154 +170,339 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MAIN EDITORIAL CONTENT                                                  -->
+  <!-- TAB 1: COMMUNITY PULSE VIEW                                             -->
   <!-- ======================================================================= -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+  <main id="pulseView" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
+
+    <!-- COMPACT LIVE CHAIN HEARTBEAT STRIP -->
+    <section id="heartbeatStrip" class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 px-5 py-3.5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm">
+        <!-- Gno.land Live Pulse -->
+        <div class="flex items-center gap-2">
+          <span id="hbGnoDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot shrink-0"></span>
+          <span class="font-semibold text-gnoSage dark:text-emerald-400">Gno.land</span>
+          <span class="text-muted dark:text-stone-400 text-xs">(gnoland-1)</span>
+          <span id="hbGnoHeight" class="font-mono font-semibold text-ink dark:text-stone-100">Loading…</span>
+          <span id="hbGnoTime" class="text-xs text-muted dark:text-stone-400"></span>
+        </div>
+
+        <span class="hidden sm:inline text-warmBorder dark:text-stone-700">|</span>
+
+        <!-- AtomOne Live Pulse -->
+        <div class="flex items-center gap-2">
+          <span id="hbAtoneDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot shrink-0"></span>
+          <span class="font-semibold text-atoneTerra dark:text-orange-400">AtomOne</span>
+          <span class="text-muted dark:text-stone-400 text-xs">(atomone-1)</span>
+          <span id="hbAtoneHeight" class="font-mono font-semibold text-ink dark:text-stone-100">Loading…</span>
+          <span id="hbAtoneTime" class="text-xs text-muted dark:text-stone-400"></span>
+        </div>
+      </div>
+
+      <button id="jumpToExplorerBtn" class="self-start md:self-auto px-4 py-1.5 rounded-full bg-ivory hover:bg-[#EFECE5] dark:bg-stone-800 dark:hover:bg-stone-700 border border-warmBorder dark:border-stone-700 text-xs font-semibold text-ink dark:text-stone-100 transition-colors shrink-0">
+        Explore Live Blocks →
+      </button>
+    </section>
 
     <!-- 1. PLAIN-ENGLISH DIGEST HERO & BIG PICTURE HIGHLIGHTS -->
-    <section id="digestSection">
-      <!-- Rendered dynamically -->
-    </section>
+    <section id="digestSection"></section>
 
     <!-- 2. MVD — MOST VALUED DEVS SPOTLIGHT -->
-    <section id="mvdSection">
-      <!-- Rendered dynamically -->
-    </section>
+    <section id="mvdSection"></section>
 
     <!-- 3. WHERE ENERGY IS GOING (PRIORITY BREAKDOWN) -->
-    <section id="energySection">
-      <!-- Rendered dynamically -->
-    </section>
+    <section id="energySection"></section>
 
     <!-- 4. RECENT UPDATES FEED -->
-    <section id="feedSection">
-      <!-- Rendered dynamically -->
-    </section>
+    <section id="feedSection"></section>
 
-    <!-- 5. COLLAPSIBLE "NEW TO THIS? QUICK CHEAT SHEET" ACCORDION -->
-    <section class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 shadow-soft overflow-hidden">
-      <button id="cheatSheetToggle" class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition-colors">
+    <!-- 5. COLLAPSIBLE "NEW TO GITHUB?" CHEAT SHEET -->
+    <section class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 shadow-soft overflow-hidden">
+      <button id="cheatSheetToggle" class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-ivory/60 dark:hover:bg-stone-800/40 transition-colors">
         <div class="flex items-center gap-3.5">
           <span class="w-10 h-10 rounded-2xl bg-amber-100/80 dark:bg-amber-900/30 flex items-center justify-center text-lg shrink-0">💡</span>
           <div>
-            <h2 class="font-serif text-lg font-semibold text-stone-900 dark:text-stone-50">
-              New to this? Quick Cheat Sheet
+            <h2 class="font-serif text-lg font-semibold text-ink dark:text-stone-50">
+              New to GitHub? Quick Cheat Sheet
             </h2>
-            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+            <p class="text-xs sm:text-sm text-muted dark:text-stone-400">
               Four simple analogies to help anyone follow along—no coding background needed.
             </p>
           </div>
         </div>
-        <span id="cheatSheetArrow" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-500 dark:text-stone-400 transition-transform duration-200">
+        <span id="cheatSheetArrow" class="w-8 h-8 rounded-full bg-ivory dark:bg-stone-800 flex items-center justify-center text-muted dark:text-stone-400 transition-transform duration-200">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </span>
       </button>
 
-      <div id="cheatSheetBody" class="hidden px-6 pb-6 pt-2 border-t border-stone-100 dark:border-stone-800/80">
+      <div id="cheatSheetBody" class="hidden px-6 pb-6 pt-2 border-t border-warmBorder/70 dark:border-stone-800/80">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
+          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
             <div class="text-lg mb-1.5">🌿</div>
-            <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Gno.land</h3>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-              Think of it like an open, unstoppable town square for web apps—where every rule is written in transparent code anyone can read.
+            <h3 class="text-sm font-bold text-ink dark:text-stone-100">Gno.land</h3>
+            <p class="text-xs text-muted dark:text-stone-400 mt-1 leading-relaxed">
+              An open, unstoppable town square for web apps—where every rule is written in transparent code anyone can read.
             </p>
           </div>
-          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
+          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
             <div class="text-lg mb-1.5">⚛️</div>
-            <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">AtomOne</h3>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+            <h3 class="text-sm font-bold text-ink dark:text-stone-100">AtomOne</h3>
+            <p class="text-xs text-muted dark:text-stone-400 mt-1 leading-relaxed">
               A minimalist, community-governed blockchain hub built like a rock-solid highway interchange connecting independent networks.
             </p>
           </div>
-          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
+          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
             <div class="text-lg mb-1.5">✅</div>
-            <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Updates <span class="font-normal text-stone-400">(Commits)</span></h3>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-              Like hitting "Save" on a shared community document after adding a new improvement, polishing a feature, or fixing a typo.
+            <h3 class="text-sm font-bold text-ink dark:text-stone-100">Updates <span class="font-normal text-muted">(Commits)</span></h3>
+            <p class="text-xs text-muted dark:text-stone-400 mt-1 leading-relaxed">
+              Like hitting "Save" on a shared community document after adding an improvement, polishing a feature, or fixing a typo.
             </p>
           </div>
-          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
+          <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
             <div class="text-lg mb-1.5">🛠️</div>
-            <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Proposals <span class="font-normal text-stone-400">(Pull Requests)</span></h3>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+            <h3 class="text-sm font-bold text-ink dark:text-stone-100">Proposals <span class="font-normal text-muted">(Pull Requests)</span></h3>
+            <p class="text-xs text-muted dark:text-stone-400 mt-1 leading-relaxed">
               Work-in-progress ideas and upgrades currently being reviewed and double-checked by fellow builders before going live.
             </p>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- ======================================================================= -->
-  <!-- SETTINGS MODAL (Token, Force Refresh & Cache Controls)                  -->
+  <!-- TAB 2: LIVE BLOCK EXPLORER VIEW                                         -->
   <!-- ======================================================================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/50 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200 dark:border-stone-700 shadow-2xl p-6 space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-semibold text-stone-900 dark:text-stone-50">Pulse Settings</h3>
-        <button id="closeSettingsBtn" class="p-2 rounded-full text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
+  <main id="explorerView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
 
-      <!-- Refresh & Quota Box -->
-      <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold text-stone-800 dark:text-stone-200">GitHub API Quota</p>
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">Cached for 10 mins to keep things fast.</p>
-          </div>
-          <span id="modalRateLimitText" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
-            -- / --
+    <!-- Normie-Friendly Explorer Intro & Collapsible Glossary -->
+    <section class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 shadow-soft overflow-hidden">
+      <div class="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gnoSage dark:text-emerald-400">
+            <span>🧱</span> Live Ledger Watch
           </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink dark:text-stone-50">
+            Live Block Explorer
+          </h2>
+          <p class="text-sm text-muted dark:text-stone-300 leading-relaxed">
+            Blocks are like timestamped pages in a shared public ledger—every few seconds, validators seal a new page of transactions and append it forever. Click any block below to peek inside.
+          </p>
         </div>
-        <button id="forceRefreshBtn" class="w-full py-2.5 rounded-full bg-teal-700 hover:bg-teal-600 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-2">
-          <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Force Refresh Live Data Now
+        <button id="explorerGlossaryToggle" class="self-start lg:self-center px-4 py-2 rounded-full bg-ivory hover:bg-[#EFECE5] dark:bg-stone-800 dark:hover:bg-stone-700 border border-warmBorder dark:border-stone-700 text-xs font-semibold text-ink dark:text-stone-200 flex items-center gap-2 transition-colors shrink-0">
+          <span>📖</span>
+          <span>Block Explorer Cheat Sheet</span>
+          <svg id="explorerGlossaryArrow" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </button>
       </div>
 
-      <!-- Optional GitHub Token -->
-      <div class="space-y-2">
-        <label for="ghTokenInput" class="block text-xs font-bold text-stone-800 dark:text-stone-200">
-          Optional GitHub Personal Access Token
-        </label>
-        <p class="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-          Saved only in your browser. Raises your limit from 60 to 5,000 requests/hour (no scopes needed for public repos).
-        </p>
+      <!-- Collapsible Glossary Body -->
+      <div id="explorerGlossaryBody" class="hidden px-6 pb-6 pt-3 border-t border-warmBorder/70 dark:border-stone-800/80">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-2">
+          <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+            <h3 class="text-xs font-bold text-ink dark:text-stone-100">📏 Block Height</h3>
+            <p class="text-[11px] text-muted dark:text-stone-400 mt-1 leading-relaxed">The page number of the ledger. Each new block increases the height by 1.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+            <h3 class="text-xs font-bold text-ink dark:text-stone-100">⏱️ Block Time</h3>
+            <p class="text-[11px] text-muted dark:text-stone-400 mt-1 leading-relaxed">How many seconds it takes the network to seal a new page (like a steady heartbeat).</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+            <h3 class="text-xs font-bold text-ink dark:text-stone-100">✉️ Transactions (Txs)</h3>
+            <p class="text-[11px] text-muted dark:text-stone-400 mt-1 leading-relaxed">User actions—sending tokens, voting, or calling a smart contract. 0 txs means a quiet heartbeat block.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+            <h3 class="text-xs font-bold text-ink dark:text-stone-100">🏛️ Proposer / Validator</h3>
+            <p class="text-[11px] text-muted dark:text-stone-400 mt-1 leading-relaxed">The community-run server whose turn it was to assemble and propose this block.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+            <h3 class="text-xs font-bold text-ink dark:text-stone-100">🔐 Block Hash</h3>
+            <p class="text-[11px] text-muted dark:text-stone-400 mt-1 leading-relaxed">A unique digital fingerprint proving no one tampered with the block's contents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Controls Bar: Auto-Refresh, Gno Network Selector & Block Height Jump -->
+    <section class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-4 sm:p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Auto-Refresh Toggle -->
+        <button id="toggleAutoRefreshBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-2 bg-gnoTint text-gnoSage border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60">
+          <span id="autoRefreshDot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+          <span id="autoRefreshLabel">Live (6s) · Pause</span>
+        </button>
+
+        <!-- Manual Refresh -->
+        <button id="manualExplorerRefreshBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-ivory hover:bg-[#EFECE5] dark:bg-stone-800 dark:hover:bg-stone-700 border border-warmBorder dark:border-stone-700 text-ink dark:text-stone-200 transition-colors flex items-center gap-1.5">
+          <svg id="explorerRefreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Refresh Now</span>
+        </button>
+
+        <!-- Gno.land Network Selector -->
+        <div class="flex items-center bg-[#EFECE5] dark:bg-stone-800/80 p-1 rounded-full">
+          <button data-gno-net="mainnet" class="gno-net-btn px-3 py-1 rounded-full text-xs font-semibold transition-all">
+            Gno Mainnet
+          </button>
+          <button data-gno-net="onyx" class="gno-net-btn px-3 py-1 rounded-full text-xs font-semibold transition-all">
+            Onyx Testnet
+          </button>
+        </div>
+      </div>
+
+      <!-- Block Height Jump / Search -->
+      <form id="blockSearchForm" class="flex items-center gap-2 w-full lg:w-auto">
+        <select id="blockSearchChain" aria-label="Select blockchain" class="px-3 py-2 rounded-full bg-ivory dark:bg-stone-900 border border-warmBorder dark:border-stone-700 text-xs font-semibold text-ink dark:text-stone-200 focus:outline-none focus:border-gnoSage">
+          <option value="gno">Gno.land</option>
+          <option value="atomone">AtomOne</option>
+        </select>
         <input
-          id="ghTokenInput"
-          type="password"
-          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-          class="w-full px-3.5 py-2.5 rounded-2xl bg-ivory dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-teal-600"
+          id="blockSearchInput"
+          type="number"
+          min="1"
+          placeholder="Jump to block #…"
+          class="flex-1 lg:w-44 px-3.5 py-2 rounded-full bg-ivory dark:bg-stone-900 border border-warmBorder dark:border-stone-700 text-xs text-ink dark:text-stone-100 placeholder:text-muted focus:outline-none focus:border-gnoSage"
         />
+        <button type="submit" class="px-4 py-2 rounded-full bg-ink hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-xs font-semibold text-white dark:text-ink transition-colors shrink-0">
+          Inspect
+        </button>
+      </form>
+    </section>
+
+    <!-- Explorer Panels Grid (Side-by-Side or Full-Width) -->
+    <section id="explorerPanelsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Rendered dynamically -->
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE BLOCK INSPECTOR MODAL                                       -->
+  <!-- ======================================================================= -->
+  <div id="blockInspectorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/55 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 shadow-2xl p-6 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="inspectorChainBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gnoTint text-gnoSage">
+            Gno.land
+          </span>
+          <h3 id="inspectorTitle" class="font-serif text-2xl font-semibold text-ink dark:text-stone-50 mt-1.5">
+            Block #—
+          </h3>
+        </div>
+        <button id="closeInspectorBtn" aria-label="Close Inspector" class="p-2 rounded-full text-muted hover:text-ink dark:hover:text-stone-100 hover:bg-ivory dark:hover:bg-stone-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
 
-      <div class="flex items-center justify-between pt-3 border-t border-stone-100 dark:border-stone-800">
-        <button id="clearTokenBtn" class="text-xs font-semibold text-stone-500 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition-colors">
-          Clear Token
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="clearCacheBtn" class="px-3.5 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 transition-colors">
-            Clear Cache
-          </button>
-          <button id="saveTokenBtn" class="px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-xs font-semibold text-white dark:text-stone-900 transition-colors">
-            Save Token
-          </button>
-        </div>
+      <div id="inspectorBody" class="space-y-5">
+        <!-- Populated dynamically -->
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
+  <!-- SETTINGS MODAL (Theme, GitHub Token, Custom RPCs & Cache)               -->
+  <!-- ======================================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/55 backdrop-blur-sm">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-semibold text-ink dark:text-stone-50">Pulse &amp; Explorer Settings</h3>
+        <button id="closeSettingsBtn" class="p-2 rounded-full text-muted hover:text-ink dark:hover:text-stone-200 hover:bg-ivory dark:hover:bg-stone-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Theme Switcher -->
+      <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder dark:border-stone-800 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-ink dark:text-stone-200">Appearance</p>
+          <p class="text-[11px] text-muted dark:text-stone-400">Warm editorial light or cozy dark mode.</p>
+        </div>
+        <button id="modalThemeToggleBtn" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-xs font-semibold text-ink dark:text-stone-100 shadow-sm hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors">
+          Switch to Dark
+        </button>
+      </div>
+
+      <!-- GitHub Quota & Force Refresh -->
+      <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder dark:border-stone-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-ink dark:text-stone-200">GitHub API Quota</p>
+            <p class="text-[11px] text-muted dark:text-stone-400">Cached 10 mins to keep things fast.</p>
+          </div>
+          <span id="modalRateLimitText" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EFECE5] dark:bg-stone-800 text-ink dark:text-stone-300">
+            -- / --
+          </span>
+        </div>
+        <button id="forceRefreshBtn" class="w-full py-2.5 rounded-full bg-gnoSage hover:bg-emerald-800 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-2">
+          <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Force Refresh GitHub Data
+        </button>
+      </div>
+
+      <!-- Optional GitHub Token -->
+      <div class="space-y-1.5">
+        <label for="ghTokenInput" class="block text-xs font-bold text-ink dark:text-stone-200">
+          Optional GitHub Personal Access Token
+        </label>
+        <p class="text-[11px] text-muted dark:text-stone-400 leading-relaxed">
+          Stored only in your browser. Raises limit from 60 to 5,000 requests/hour.
+        </p>
+        <input
+          id="ghTokenInput"
+          type="password"
+          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+          class="w-full px-3.5 py-2 rounded-2xl bg-ivory dark:bg-stone-900 border border-warmBorder dark:border-stone-700 text-xs text-ink dark:text-stone-100 focus:outline-none focus:border-gnoSage"
+        />
+      </div>
+
+      <!-- Custom RPC Overrides -->
+      <div class="space-y-3 pt-2 border-t border-warmBorder/70 dark:border-stone-800">
+        <p class="text-xs font-bold text-ink dark:text-stone-200">Custom Explorer RPC Endpoints (Optional)</p>
+        <div class="space-y-1">
+          <label for="customGnoRpcInput" class="block text-[11px] font-semibold text-muted dark:text-stone-400">Gno.land RPC URL</label>
+          <input
+            id="customGnoRpcInput"
+            type="url"
+            placeholder="https://gnot.nodely.dev (leave blank for auto)"
+            class="w-full px-3.5 py-2 rounded-2xl bg-ivory dark:bg-stone-900 border border-warmBorder dark:border-stone-700 text-xs text-ink dark:text-stone-100 focus:outline-none focus:border-gnoSage"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="customAtoneRpcInput" class="block text-[11px] font-semibold text-muted dark:text-stone-400">AtomOne RPC URL</label>
+          <input
+            id="customAtoneRpcInput"
+            type="url"
+            placeholder="https://atomone-rpc.publicnode.com (leave blank for auto)"
+            class="w-full px-3.5 py-2 rounded-2xl bg-ivory dark:bg-stone-900 border border-warmBorder dark:border-stone-700 text-xs text-ink dark:text-stone-100 focus:outline-none focus:border-atoneTerra"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-warmBorder/70 dark:border-stone-800">
+        <button id="clearCacheBtn" class="text-xs font-semibold text-muted hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition-colors">
+          Clear Cache
+        </button>
+        <button id="saveSettingsBtn" class="px-5 py-2 rounded-full bg-ink hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-xs font-semibold text-white dark:text-ink transition-colors">
+          Save &amp; Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (for copy confirmations, never alert()) -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-ink dark:bg-stone-100 text-white dark:text-ink text-xs font-semibold shadow-lg transition-all">
+    Copied to clipboard
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- FOOTER                                                                  -->
   <!-- ======================================================================= -->
-  <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-stone-200/80 dark:border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400">
-    <p>Live community updates from Gno.land &amp; AtomOne, translated into everyday language.</p>
-    <div class="flex items-center gap-5">
-      <a href="https://github.com/gnolang/gno" target="_blank" rel="noopener noreferrer" class="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Gno.land on GitHub ↗</a>
-      <a href="https://github.com/atomone-hub/atomone" target="_blank" rel="noopener noreferrer" class="hover:text-amber-700 dark:hover:text-amber-400 transition-colors">AtomOne on GitHub ↗</a>
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-warmBorder dark:border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted dark:text-stone-400">
+    <p>Live community updates &amp; real-time block telemetry for Gno.land and AtomOne.</p>
+    <div class="flex flex-wrap items-center gap-4">
+      <a href="https://gnoscan.io/blocks" target="_blank" rel="noopener noreferrer" class="hover:text-gnoSage dark:hover:text-emerald-400 transition-colors">GnoScan ↗</a>
+      <a href="https://www.mintscan.io/atomone" target="_blank" rel="noopener noreferrer" class="hover:text-atoneTerra dark:hover:text-orange-400 transition-colors">Mintscan ↗</a>
+      <a href="https://github.com/gnolang/gno" target="_blank" rel="noopener noreferrer" class="hover:text-gnoSage dark:hover:text-emerald-400 transition-colors">Gno GitHub ↗</a>
+      <a href="https://github.com/atomone-hub/atomone" target="_blank" rel="noopener noreferrer" class="hover:text-atoneTerra dark:hover:text-orange-400 transition-colors">AtomOne GitHub ↗</a>
     </div>
   </footer>
 
@@ -307,17 +511,40 @@
   <!-- ======================================================================= -->
   <script>
     // =========================================================================
-    // 1. ECOSYSTEM CONFIGURATION & FRIENDLY TAXONOMY
+    // 1. ECOSYSTEM & RPC CONFIGURATION
     // =========================================================================
-    const CACHE_TTL_MS = 10 * 60 * 1000; // 10-minute cache
+    const CACHE_TTL_MS = 10 * 60 * 1000; // 10-minute GitHub cache
+    const EXPLORER_POLL_MS = 6000;       // 6-second live block polling
+
+    const RPC_ENDPOINTS = {
+      gno: {
+        mainnet: [
+          'https://gnot.nodely.dev',
+          'https://rpc.gno.land',
+          'https://rpc.onbloc.xyz',
+        ],
+        onyx: [
+          'https://rpc.onyx.testnets.gno.land',
+        ],
+      },
+      atomone: {
+        rpc: [
+          'https://atomone-rpc.publicnode.com',
+        ],
+        rest: [
+          'https://atomone-rest.publicnode.com',
+          'https://atomone-mainnet-api.hazennetworksolutions.com',
+        ],
+      },
+    };
 
     const ECOSYSTEMS = {
       gno: {
         id: 'gno',
         name: 'Gno.land',
         repo: 'gnolang/gno',
-        badgeClass: 'bg-teal-100/90 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
-        dotClass: 'bg-teal-600 dark:bg-teal-400',
+        badgeClass: 'bg-gnoTint text-gnoSage dark:bg-emerald-950/60 dark:text-emerald-300',
+        dotClass: 'bg-gnoSage dark:bg-emerald-400',
         categories: [
           {
             id: 'gno_engine',
@@ -327,35 +554,35 @@
             highlightTitle: 'Faster Smart Contract Engine',
             explanation: 'Keeps on-chain apps running quickly, reliably, and with predictable gas costs.',
             icon: '⚡',
-            barColor: 'bg-teal-500 dark:bg-teal-400',
-            tintBg: 'bg-teal-50 dark:bg-teal-950/40',
-            pillClass: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300',
+            barColor: 'bg-emerald-600 dark:bg-emerald-400',
+            tintBg: 'bg-gnoTint/70 dark:bg-emerald-950/35',
+            pillClass: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
             keywords: ['gnovm', 'tm2', 'gas', 'storage', 'mempackage', 'vm', 'bft', 'consensus', 'p2p', 'rpc', 'store', 'compiler', 'ast', 'precompile', 'machine', 'iavl'],
           },
           {
             id: 'gno_web',
-            label: 'Web & User Experience',
-            shortFocus: 'Web & UX',
-            phrase: 'polishing the web browsing and app experience',
-            highlightTitle: 'Smoother Web Experience',
+            label: 'Web & Realms Experience',
+            shortFocus: 'Web & Realms',
+            phrase: 'polishing the web browsing and smart contract realm experience',
+            highlightTitle: 'Smoother Web & Realms',
             explanation: 'Makes Gno.land pages, forums, and on-chain apps cleaner and easier to navigate.',
             icon: '🌐',
-            barColor: 'bg-emerald-500 dark:bg-emerald-400',
-            tintBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-            pillClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+            barColor: 'bg-teal-600 dark:bg-teal-400',
+            tintBg: 'bg-teal-50/80 dark:bg-teal-950/35',
+            pillClass: 'bg-teal-100 text-teal-900 dark:bg-teal-900/50 dark:text-teal-200',
             keywords: ['gnoweb', 'render', 'ui', 'web', 'html', 'css', 'blog', 'page', 'gnodev', 'gnokey', 'examples', 'realms', 'boards', 'grc20', 'grc721'],
           },
           {
             id: 'gno_security',
-            label: 'Security & Reliability',
+            label: 'Security & Stability',
             shortFocus: 'Bug Fixes & Polish',
             phrase: 'strengthening security and squashing bugs',
             highlightTitle: 'Security & Bug Squashing',
             explanation: 'Catches edge cases early so the network stays rock-solid for everyone.',
             icon: '🛡️',
-            barColor: 'bg-amber-500 dark:bg-amber-400',
-            tintBg: 'bg-amber-50 dark:bg-amber-950/40',
-            pillClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+            barColor: 'bg-amber-600 dark:bg-amber-400',
+            tintBg: 'bg-amber-50/80 dark:bg-amber-950/35',
+            pillClass: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
             keywords: ['fix', 'test', 'ci', 'security', 'bug', 'lint', 'patch', 'panic', 'race', 'error', 'audit', 'chore', 'deps', 'bump'],
           },
           {
@@ -366,9 +593,9 @@
             highlightTitle: 'Community Governance',
             explanation: 'Supports transparent community voting, proposals, and contributor coordination.',
             icon: '🗳️',
-            barColor: 'bg-indigo-500 dark:bg-indigo-400',
-            tintBg: 'bg-indigo-50 dark:bg-indigo-950/40',
-            pillClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+            barColor: 'bg-indigo-600 dark:bg-indigo-400',
+            tintBg: 'bg-indigo-50/80 dark:bg-indigo-950/35',
+            pillClass: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/50 dark:text-indigo-200',
             keywords: ['govdao', 'gov', 'dao', 'proposal', 'vote', 'member', 'community', 'faucet', 'grant'],
           },
           {
@@ -380,8 +607,8 @@
             explanation: 'Helps new builders and community members learn Gno.land without getting stuck.',
             icon: '📖',
             barColor: 'bg-stone-500 dark:bg-stone-400',
-            tintBg: 'bg-stone-100 dark:bg-stone-800/60',
-            pillClass: 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
+            tintBg: 'bg-stone-100/80 dark:bg-stone-800/50',
+            pillClass: 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-300',
             keywords: ['docs', 'doc', 'readme', 'markdown', 'guide', 'tutorial', 'comment', 'typo', 'link'],
           },
         ],
@@ -390,20 +617,20 @@
         id: 'atomone',
         name: 'AtomOne',
         repo: 'atomone-hub/atomone',
-        badgeClass: 'bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-        dotClass: 'bg-amber-600 dark:bg-amber-400',
+        badgeClass: 'bg-atoneTint text-atoneTerra dark:bg-orange-950/60 dark:text-orange-300',
+        dotClass: 'bg-atoneTerra dark:bg-orange-400',
         categories: [
           {
             id: 'atone_core',
-            label: 'Network Core & Speed',
+            label: 'Core Speed & Stability',
             shortFocus: 'Network Core',
             phrase: 'upgrading core network performance and cross-chain links',
             highlightTitle: 'Network Core & Connections',
             explanation: 'Keeps transactions smooth and strengthens safe bridges to other blockchains.',
             icon: '🔗',
-            barColor: 'bg-amber-500 dark:bg-amber-400',
-            tintBg: 'bg-amber-50 dark:bg-amber-950/40',
-            pillClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+            barColor: 'bg-orange-600 dark:bg-orange-400',
+            tintBg: 'bg-atoneTint/80 dark:bg-orange-950/35',
+            pillClass: 'bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-200',
             keywords: ['ibc', 'cosmos', 'cometbft', 'app', 'sdk', 'gno', '10-gno', 'bridge', 'relayer', 'chain', 'module', 'photon', 'feemarket', 'dynamicfee', 'staking', 'mint', 'fee'],
           },
           {
@@ -414,9 +641,9 @@
             highlightTitle: 'Governance & Voting',
             explanation: 'Strengthens how ATONE holders propose ideas, vote, and guide the network.',
             icon: '🗳️',
-            barColor: 'bg-indigo-500 dark:bg-indigo-400',
-            tintBg: 'bg-indigo-50 dark:bg-indigo-950/40',
-            pillClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+            barColor: 'bg-indigo-600 dark:bg-indigo-400',
+            tintBg: 'bg-indigo-50/80 dark:bg-indigo-950/35',
+            pillClass: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/50 dark:text-indigo-200',
             keywords: ['gov', 'constitution', 'proposal', 'veto', 'quorum', 'dao', 'coredao', 'vote', 'steering', 'oversight', 'amendment'],
           },
           {
@@ -427,9 +654,9 @@
             highlightTitle: 'Security & Smooth Upgrades',
             explanation: 'Ensures validators and everyday holders stay protected during network updates.',
             icon: '🛡️',
-            barColor: 'bg-rose-500 dark:bg-rose-400',
-            tintBg: 'bg-rose-50 dark:bg-rose-950/40',
-            pillClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',
+            barColor: 'bg-rose-600 dark:bg-rose-400',
+            tintBg: 'bg-rose-50/80 dark:bg-rose-950/35',
+            pillClass: 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-200',
             keywords: ['fix', 'security', 'upgrade', 'test', 'bug', 'patch', 'audit', 'genesis', 'ante', 'ci', 'lint'],
           },
           {
@@ -441,8 +668,8 @@
             explanation: 'Makes running nodes and understanding AtomOne easier for operators and newcomers.',
             icon: '📖',
             barColor: 'bg-stone-500 dark:bg-stone-400',
-            tintBg: 'bg-stone-100 dark:bg-stone-800/60',
-            pillClass: 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
+            tintBg: 'bg-stone-100/80 dark:bg-stone-800/50',
+            pillClass: 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-300',
             keywords: ['docs', 'doc', 'readme', 'cli', 'chore', 'deps', 'bump', 'release', 'workflow', 'proto', 'clean'],
           },
         ],
@@ -453,25 +680,55 @@
     // 2. APPLICATION STATE
     // =========================================================================
     const state = {
-      ecoFilter: 'both',    // 'both' | 'gno' | 'atomone'
-      audience: 'simple',   // 'simple' | 'dev'
-      feedTab: 'commits',   // 'commits' | 'prs'
-      theme: localStorage.getItem('community_pulse_theme') || 'light', // Default warm Light Mode
+      mainTab: 'pulse',      // 'pulse' | 'explorer'
+      ecoFilter: 'both',     // 'both' | 'gno' | 'atomone'
+      audience: 'simple',    // 'simple' | 'dev'
+      feedTab: 'commits',    // 'commits' | 'prs'
+      theme: localStorage.getItem('community_pulse_theme') || 'light',
       token: localStorage.getItem('gh_progress_tracker_token') || '',
+      customGnoRpc: localStorage.getItem('custom_gno_rpc') || '',
+      customAtoneRpc: localStorage.getItem('custom_atone_rpc') || '',
       rateLimit: { remaining: null, limit: null },
       lastUpdatedTs: null,
-      loading: false,
+      loadingGithub: false,
       ecosystems: {
         gno: { commits: [], prs: [], error: null },
         atomone: { commits: [], prs: [], error: null },
       },
+      // Live Block Explorer State
+      explorer: {
+        autoRefresh: true,
+        pollTimer: null,
+        gnoNetwork: 'mainnet', // 'mainnet' | 'onyx'
+        gno: {
+          loading: true,
+          error: null,
+          rpcUrl: null,
+          chainId: 'gnoland-1',
+          latestHeight: null,
+          avgBlockTime: null,
+          catchingUp: false,
+          blocks: [],
+        },
+        atomone: {
+          loading: true,
+          error: null,
+          rpcUrl: null,
+          mode: 'rpc', // 'rpc' | 'rest'
+          chainId: 'atomone-1',
+          latestHeight: null,
+          avgBlockTime: null,
+          catchingUp: false,
+          blocks: [],
+        },
+      },
     };
 
     // =========================================================================
-    // 3. HELPERS & PLAIN-ENGLISH TRANSLATOR
+    // 3. UTILITIES & FORMATTING
     // =========================================================================
     function escapeHtml(str) {
-      if (!str) return '';
+      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -480,23 +737,70 @@
         .replace(/'/g, '&#039;');
     }
 
+    function formatNumber(n) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return Number(n).toLocaleString();
+    }
+
+    function truncateMiddle(str, start = 8, end = 6) {
+      if (!str) return '—';
+      const s = String(str);
+      if (s.length <= start + end + 3) return s;
+      return `${s.slice(0, start)}…${s.slice(-end)}`;
+    }
+
+    function shortHost(url) {
+      if (!url) return '';
+      try {
+        return new URL(url).host;
+      } catch {
+        return url;
+      }
+    }
+
     function timeAgo(dateInput) {
       if (!dateInput) return '';
       const ts = typeof dateInput === 'number' ? dateInput : new Date(dateInput).getTime();
       const seconds = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (seconds < 60) return 'just now';
+      if (seconds < 5) return 'just now';
+      if (seconds < 60) return `${seconds}s ago`;
       const units = [
-        { label: 'year', s: 31536000 },
-        { label: 'month', s: 2592000 },
-        { label: 'day', s: 86400 },
-        { label: 'hour', s: 3600 },
-        { label: 'min', s: 60 },
+        { label: 'y', s: 31536000 },
+        { label: 'mo', s: 2592000 },
+        { label: 'd', s: 86400 },
+        { label: 'h', s: 3600 },
+        { label: 'm', s: 60 },
       ];
       for (const u of units) {
         const count = Math.floor(seconds / u.s);
-        if (count >= 1) return `${count} ${u.label}${count > 1 ? 's' : ''} ago`;
+        if (count >= 1) return `${count}${u.label} ago`;
       }
       return 'just now';
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch {
+        showToast('Could not copy');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function isBotAuthor(name, login) {
@@ -519,10 +823,430 @@
         : name.slice(0, 2).toUpperCase();
     }
 
+    function renderAvatar(avatarUrl, name, sizeClass = 'w-12 h-12 text-sm') {
+      const initials = escapeHtml(getInitials(name));
+      if (avatarUrl) {
+        return `
+          <img
+            src="${escapeHtml(avatarUrl)}"
+            alt="${escapeHtml(name)}"
+            class="${sizeClass} rounded-full object-cover border-2 border-white dark:border-stone-700 shadow-sm shrink-0 bg-stone-200 dark:bg-stone-800"
+            onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-full bg-gnoTint dark:bg-emerald-900/50 text-gnoSage dark:text-emerald-200 font-bold flex items-center justify-center border-2 border-white dark:border-stone-700 shrink-0\\'>${initials}</div>'"
+          />
+        `;
+      }
+      return `
+        <div class="${sizeClass} rounded-full bg-gnoTint dark:bg-emerald-900/50 text-gnoSage dark:text-emerald-200 font-bold flex items-center justify-center border-2 border-white dark:border-stone-700 shrink-0">
+          ${initials}
+        </div>
+      `;
+    }
+
+    function computeAvgBlockTime(blocks) {
+      if (!blocks || blocks.length < 2) return null;
+      const newest = new Date(blocks[0].time).getTime();
+      const oldest = new Date(blocks[blocks.length - 1].time).getTime();
+      const heightDiff = blocks[0].height - blocks[blocks.length - 1].height;
+      if (!newest || !oldest || heightDiff <= 0) return null;
+      const avg = (newest - oldest) / 1000 / heightDiff;
+      return avg > 0 && avg < 120 ? avg : null;
+    }
+
+    // =========================================================================
+    // 4. LIVE BLOCKCHAIN RPC / REST ENGINE (WITH FAILOVER)
+    // =========================================================================
+    async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    // Fetch Gno.land live status & last 12 blocks via Tendermint2 RPC
+    async function fetchGnoBlocks() {
+      const net = state.explorer.gnoNetwork;
+      const candidates = [];
+      if (state.customGnoRpc) candidates.push(state.customGnoRpc.replace(/\/$/, ''));
+      candidates.push(...RPC_ENDPOINTS.gno[net]);
+
+      let lastErr = null;
+      for (const base of candidates) {
+        try {
+          const statusRes = await fetchJsonWithTimeout(`${base}/status`);
+          const res = statusRes.result || statusRes;
+          const syncInfo = res.sync_info || {};
+          const nodeInfo = res.node_info || {};
+          const latestHeight = parseInt(syncInfo.latest_block_height, 10);
+          if (!latestHeight || isNaN(latestHeight)) throw new Error('Invalid status response');
+
+          const minHeight = Math.max(1, latestHeight - 11);
+          const bcRes = await fetchJsonWithTimeout(`${base}/blockchain?minHeight=${minHeight}&maxHeight=${latestHeight}`);
+          const metas = (bcRes.result?.block_metas || bcRes.block_metas || []);
+
+          const blocks = metas
+            .map((m) => {
+              const h = m.header || {};
+              return {
+                height: parseInt(h.height, 10),
+                time: h.time,
+                hash: m.block_id?.hash || '',
+                proposer: h.proposer_address || '',
+                numTxs: parseInt(m.num_txs ?? h.num_txs ?? 0, 10) || 0,
+              };
+            })
+            .sort((a, b) => b.height - a.height);
+
+          state.explorer.gno = {
+            loading: false,
+            error: null,
+            rpcUrl: base,
+            chainId: nodeInfo.network || (net === 'onyx' ? 'onyx-1' : 'gnoland-1'),
+            latestHeight,
+            avgBlockTime: computeAvgBlockTime(blocks),
+            catchingUp: Boolean(syncInfo.catching_up),
+            blocks,
+          };
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      state.explorer.gno.loading = false;
+      state.explorer.gno.error = lastErr?.message || 'Unable to reach Gno.land RPC endpoints';
+    }
+
+    // Fetch AtomOne live status & last 12 blocks (CometBFT RPC -> Cosmos REST failover)
+    async function fetchAtomOneBlocks() {
+      const rpcCandidates = [];
+      if (state.customAtoneRpc) rpcCandidates.push(state.customAtoneRpc.replace(/\/$/, ''));
+      rpcCandidates.push(...RPC_ENDPOINTS.atomone.rpc);
+
+      let lastErr = null;
+
+      // 1. Try CometBFT RPC first (fast 2-call batch)
+      for (const base of rpcCandidates) {
+        try {
+          const statusRes = await fetchJsonWithTimeout(`${base}/status`);
+          const res = statusRes.result || statusRes;
+          const syncInfo = res.sync_info || {};
+          const nodeInfo = res.node_info || {};
+          const latestHeight = parseInt(syncInfo.latest_block_height, 10);
+          if (!latestHeight || isNaN(latestHeight)) throw new Error('Invalid status');
+
+          const minHeight = Math.max(1, latestHeight - 11);
+          const bcRes = await fetchJsonWithTimeout(`${base}/blockchain?minHeight=${minHeight}&maxHeight=${latestHeight}`);
+          const metas = (bcRes.result?.block_metas || bcRes.block_metas || []);
+
+          const blocks = metas
+            .map((m) => {
+              const h = m.header || {};
+              return {
+                height: parseInt(h.height, 10),
+                time: h.time,
+                hash: m.block_id?.hash || '',
+                proposer: h.proposer_address || '',
+                numTxs: parseInt(m.num_txs ?? h.num_txs ?? 0, 10) || 0,
+              };
+            })
+            .sort((a, b) => b.height - a.height);
+
+          state.explorer.atomone = {
+            loading: false,
+            error: null,
+            rpcUrl: base,
+            mode: 'rpc',
+            chainId: nodeInfo.network || 'atomone-1',
+            latestHeight,
+            avgBlockTime: computeAvgBlockTime(blocks),
+            catchingUp: Boolean(syncInfo.catching_up),
+            blocks,
+          };
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      // 2. Fallback to Cosmos REST endpoints
+      for (const base of RPC_ENDPOINTS.atomone.rest) {
+        try {
+          const latestRes = await fetchJsonWithTimeout(`${base}/cosmos/base/tendermint/v1beta1/blocks/latest`);
+          const latestHeader = latestRes.block?.header || {};
+          const latestHeight = parseInt(latestHeader.height, 10);
+          if (!latestHeight) throw new Error('Invalid REST block');
+
+          // Fetch previous 7 blocks in parallel for a fast recent list
+          const heights = [];
+          for (let h = latestHeight - 1; h >= Math.max(1, latestHeight - 11); h--) {
+            heights.push(h);
+          }
+          const others = await Promise.all(
+            heights.map((h) =>
+              fetchJsonWithTimeout(`${base}/cosmos/base/tendermint/v1beta1/blocks/${h}`).catch(() => null)
+            )
+          );
+
+          const allRaw = [latestRes, ...others.filter(Boolean)];
+          const blocks = allRaw
+            .map((b) => ({
+              height: parseInt(b.block?.header?.height, 10),
+              time: b.block?.header?.time,
+              hash: b.block_id?.hash || '',
+              proposer: b.block?.header?.proposer_address || '',
+              numTxs: (b.block?.data?.txs || []).length,
+            }))
+            .sort((a, b) => b.height - a.height);
+
+          state.explorer.atomone = {
+            loading: false,
+            error: null,
+            rpcUrl: base,
+            mode: 'rest',
+            chainId: latestHeader.chain_id || 'atomone-1',
+            latestHeight,
+            avgBlockTime: computeAvgBlockTime(blocks),
+            catchingUp: false,
+            blocks,
+          };
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      state.explorer.atomone.loading = false;
+      state.explorer.atomone.error = lastErr?.message || 'Unable to reach AtomOne RPC/REST endpoints';
+    }
+
+    async function refreshExplorerData(showSpin = false) {
+      const icon = document.getElementById('explorerRefreshIcon');
+      if (showSpin && icon) icon.classList.add('animate-spin');
+
+      await Promise.all([fetchGnoBlocks(), fetchAtomOneBlocks()]);
+
+      if (showSpin && icon) icon.classList.remove('animate-spin');
+      renderHeartbeatStrip();
+      if (state.mainTab === 'explorer') {
+        renderExplorerPanels();
+      }
+    }
+
+    function startExplorerPolling() {
+      stopExplorerPolling();
+      if (!state.explorer.autoRefresh) return;
+      state.explorer.pollTimer = setInterval(() => {
+        refreshExplorerData(false);
+      }, EXPLORER_POLL_MS);
+    }
+
+    function stopExplorerPolling() {
+      if (state.explorer.pollTimer) {
+        clearInterval(state.explorer.pollTimer);
+        state.explorer.pollTimer = null;
+      }
+    }
+
+    // Fetch single full block for the Block Inspector Modal
+    async function openBlockInspector(chainIdKey, height) {
+      const modal = document.getElementById('blockInspectorModal');
+      const badge = document.getElementById('inspectorChainBadge');
+      const title = document.getElementById('inspectorTitle');
+      const body = document.getElementById('inspectorBody');
+
+      const isGno = chainIdKey === 'gno';
+      const netLabel = isGno
+        ? (state.explorer.gnoNetwork === 'onyx' ? 'Gno.land Onyx Testnet' : 'Gno.land Mainnet')
+        : 'AtomOne Mainnet';
+
+      badge.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+        isGno ? ECOSYSTEMS.gno.badgeClass : ECOSYSTEMS.atomone.badgeClass
+      }`;
+      badge.textContent = netLabel;
+      title.textContent = `Block #${formatNumber(height)}`;
+
+      body.innerHTML = `
+        <div class="py-10 text-center space-y-3">
+          <div class="w-8 h-8 mx-auto rounded-full border-2 border-warmBorder border-t-gnoSage animate-spin"></div>
+          <p class="text-xs text-muted dark:text-stone-400">Fetching full block details from the network…</p>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+
+      try {
+        let blockData = null;
+
+        if (isGno) {
+          const base = state.explorer.gno.rpcUrl || RPC_ENDPOINTS.gno[state.explorer.gnoNetwork][0];
+          const res = await fetchJsonWithTimeout(`${base}/block?height=${height}`);
+          const r = res.result || res;
+          const hdr = r.block?.header || {};
+          blockData = {
+            chainId: hdr.chain_id || state.explorer.gno.chainId,
+            height: parseInt(hdr.height || height, 10),
+            time: hdr.time,
+            hash: r.block_id?.hash || '',
+            parentHash: hdr.last_block_id?.hash || '',
+            proposer: hdr.proposer_address || '',
+            txs: r.block?.data?.txs || [],
+          };
+        } else {
+          const atone = state.explorer.atomone;
+          if (atone.mode === 'rest' && atone.rpcUrl) {
+            const r = await fetchJsonWithTimeout(`${atone.rpcUrl}/cosmos/base/tendermint/v1beta1/blocks/${height}`);
+            const hdr = r.block?.header || {};
+            blockData = {
+              chainId: hdr.chain_id || 'atomone-1',
+              height: parseInt(hdr.height || height, 10),
+              time: hdr.time,
+              hash: r.block_id?.hash || '',
+              parentHash: hdr.last_block_id?.hash || '',
+              proposer: hdr.proposer_address || '',
+              txs: r.block?.data?.txs || [],
+            };
+          } else {
+            const base = atone.rpcUrl || RPC_ENDPOINTS.atomone.rpc[0];
+            const res = await fetchJsonWithTimeout(`${base}/block?height=${height}`);
+            const r = res.result || res;
+            const hdr = r.block?.header || {};
+            blockData = {
+              chainId: hdr.chain_id || 'atomone-1',
+              height: parseInt(hdr.height || height, 10),
+              time: hdr.time,
+              hash: r.block_id?.hash || '',
+              parentHash: hdr.last_block_id?.hash || '',
+              proposer: hdr.proposer_address || '',
+              txs: r.block?.data?.txs || [],
+            };
+          }
+        }
+
+        const txCount = blockData.txs.length;
+        const localTime = blockData.time ? new Date(blockData.time).toLocaleString() : '—';
+        const utcTime = blockData.time ? new Date(blockData.time).toUTCString() : '—';
+
+        const extLink = isGno
+          ? (state.explorer.gnoNetwork === 'mainnet'
+              ? { label: 'View on GnoScan ↗', url: `https://gnoscan.io/block/${blockData.height}` }
+              : null)
+          : { label: 'View on Mintscan ↗', url: `https://www.mintscan.io/atomone/blocks/${blockData.height}` };
+
+        const txsHtml = txCount > 0
+          ? `
+            <div class="space-y-2">
+              ${blockData.txs.map((tx, idx) => {
+                const raw = typeof tx === 'string' ? tx : JSON.stringify(tx);
+                const approxBytes = Math.round((raw.length * 3) / 4);
+                return `
+                  <div class="p-3 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder dark:border-stone-800 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 text-xs">
+                        <span class="font-bold text-ink dark:text-stone-100">Tx #${idx + 1}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#EFECE5] dark:bg-stone-800 text-muted dark:text-stone-300">~${formatNumber(approxBytes)} bytes</span>
+                      </div>
+                      <p class="font-mono text-[11px] text-muted dark:text-stone-400 truncate mt-1">${escapeHtml(truncateMiddle(raw, 22, 16))}</p>
+                    </div>
+                    <button data-copy="${escapeHtml(raw)}" class="copy-btn px-3 py-1.5 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-[11px] font-semibold text-ink dark:text-stone-200 hover:border-gnoSage shrink-0">
+                      Copy
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `
+          : `
+            <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 flex items-start gap-3">
+              <span class="text-xl shrink-0">💚</span>
+              <p class="text-xs text-muted dark:text-stone-300 leading-relaxed">
+                <strong class="text-ink dark:text-stone-100">Quiet heartbeat block</strong> — validators confirmed consensus and kept the ledger moving smoothly with 0 user transactions.
+              </p>
+            </div>
+          `;
+
+        body.innerHTML = `
+          <!-- Plain-English Summary -->
+          <div class="p-4 rounded-2xl ${isGno ? 'bg-gnoTint/70 dark:bg-emerald-950/35' : 'bg-atoneTint/80 dark:bg-orange-950/35'} border border-warmBorder/70 dark:border-stone-800">
+            <p class="text-sm text-ink dark:text-stone-100 leading-relaxed">
+              Block <strong>#${formatNumber(blockData.height)}</strong> was sealed on <strong>${netLabel}</strong> ${timeAgo(blockData.time)} with <strong>${txCount} ${txCount === 1 ? 'transaction' : 'transactions'}</strong>.
+            </p>
+          </div>
+
+          <!-- Key-Value Metadata Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] font-semibold text-muted dark:text-stone-400">Chain ID</p>
+              <p class="font-mono font-semibold text-ink dark:text-stone-100 mt-0.5">${escapeHtml(blockData.chainId)}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] font-semibold text-muted dark:text-stone-400">Timestamp</p>
+              <p class="font-semibold text-ink dark:text-stone-100 mt-0.5">${escapeHtml(localTime)}</p>
+              <p class="text-[10px] text-muted dark:text-stone-400 mt-0.5">${escapeHtml(utcTime)}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 sm:col-span-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold text-muted dark:text-stone-400">Block Hash (Digital Fingerprint)</p>
+                <p class="font-mono text-[11px] text-ink dark:text-stone-100 truncate mt-0.5">${escapeHtml(blockData.hash || '—')}</p>
+              </div>
+              ${blockData.hash ? `<button data-copy="${escapeHtml(blockData.hash)}" class="copy-btn px-2.5 py-1 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-[11px] font-semibold shrink-0">Copy</button>` : ''}
+            </div>
+            <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 sm:col-span-2">
+              <p class="text-[11px] font-semibold text-muted dark:text-stone-400">Parent Block Hash</p>
+              <p class="font-mono text-[11px] text-ink dark:text-stone-100 truncate mt-0.5">${escapeHtml(blockData.parentHash || '—')}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 sm:col-span-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold text-muted dark:text-stone-400">Proposer / Validator Address</p>
+                <p class="font-mono text-[11px] text-ink dark:text-stone-100 truncate mt-0.5">${escapeHtml(blockData.proposer || '—')}</p>
+              </div>
+              ${blockData.proposer ? `<button data-copy="${escapeHtml(blockData.proposer)}" class="copy-btn px-2.5 py-1 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-[11px] font-semibold shrink-0">Copy</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Transactions Section -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-muted dark:text-stone-400">
+              Transactions (${txCount})
+            </h4>
+            ${txsHtml}
+          </div>
+
+          <!-- Footer External Link -->
+          ${extLink ? `
+            <div class="pt-3 border-t border-warmBorder/70 dark:border-stone-800 flex justify-end">
+              <a href="${extLink.url}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-ink hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-xs font-semibold text-white dark:text-ink transition-colors">
+                ${extLink.label}
+              </a>
+            </div>
+          ` : ''}
+        `;
+
+        body.querySelectorAll('.copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy));
+        });
+      } catch (err) {
+        body.innerHTML = `
+          <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 space-y-2">
+            <p class="text-sm font-semibold text-amber-950 dark:text-amber-200">Couldn't load Block #${formatNumber(height)}</p>
+            <p class="text-xs text-amber-900/80 dark:text-amber-200/80">
+              The block may not exist yet, or the public RPC endpoint didn't respond (${escapeHtml(err.message)}).
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 5. GITHUB API + 10-MINUTE CACHE (COMMUNITY PULSE)
+    // =========================================================================
     function classifyItem(ecoId, text, labels = []) {
       const cats = ECOSYSTEMS[ecoId].categories;
       const haystack = `${text} ${labels.join(' ')}`.toLowerCase();
-      let best = cats[2] || cats[cats.length - 1]; // default to Security/Reliability or last
+      let best = cats[2] || cats[cats.length - 1];
       let bestScore = 0;
 
       for (const cat of cats) {
@@ -542,16 +1266,16 @@
 
     function translateTitle(rawTitle) {
       const lower = rawTitle.toLowerCase();
-      let badge = { label: 'Improvement', cls: 'bg-teal-100/80 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300' };
+      let badge = { label: 'Improvement', cls: 'bg-gnoTint text-gnoSage dark:bg-emerald-950/50 dark:text-emerald-300' };
 
       if (/^(feat|add|implement|introduce|support)/i.test(rawTitle) || lower.includes('new ')) {
-        badge = { label: 'New Feature', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' };
+        badge = { label: 'New Feature', cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200' };
       } else if (/^(fix|bug|patch|hotfix|resolve)/i.test(rawTitle) || lower.includes('fix ') || lower.includes('panic')) {
-        badge = { label: 'Bug Fix', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' };
+        badge = { label: 'Bug Fix', cls: 'bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-200' };
       } else if (/^(chore|refactor|style|ci|build|deps|bump|clean)/i.test(rawTitle)) {
-        badge = { label: 'Cleanup', cls: 'bg-stone-200/80 text-stone-700 dark:bg-stone-800 dark:text-stone-300' };
+        badge = { label: 'Cleanup', cls: 'bg-[#EFECE5] text-muted dark:bg-stone-800 dark:text-stone-300' };
       } else if (/^(docs|doc)/i.test(rawTitle) || lower.includes('readme')) {
-        badge = { label: 'Guide Update', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' };
+        badge = { label: 'Guide Update', cls: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/40 dark:text-indigo-200' };
       }
 
       let clean = rawTitle
@@ -565,11 +1289,8 @@
       return { clean, badge };
     }
 
-    // =========================================================================
-    // 4. GITHUB API + 10-MINUTE LOCALSTORAGE CACHE
-    // =========================================================================
     function getCacheKey(repo) {
-      return `community_pulse_cache_v1_${repo}`;
+      return `community_pulse_cache_v2_${repo}`;
     }
 
     function readCache(repo) {
@@ -583,14 +1304,8 @@
 
     function writeCache(repo, commits, prs) {
       try {
-        localStorage.setItem(getCacheKey(repo), JSON.stringify({
-          timestamp: Date.now(),
-          commits,
-          prs,
-        }));
-      } catch {
-        // Ignore storage quota errors
-      }
+        localStorage.setItem(getCacheKey(repo), JSON.stringify({ timestamp: Date.now(), commits, prs }));
+      } catch {}
     }
 
     async function ghFetch(url) {
@@ -613,7 +1328,7 @@
       return res.json();
     }
 
-    function normalizeData(ecoId, rawCommits, rawPRs) {
+    function normalizeGithubData(ecoId, rawCommits, rawPRs) {
       const eco = ECOSYSTEMS[ecoId];
       const commits = (rawCommits || []).map((c) => {
         const rawMessage = (c.commit?.message || '').split('\n')[0];
@@ -621,7 +1336,6 @@
         const { clean, badge } = translateTitle(rawMessage);
         const login = c.author?.login || '';
         const displayName = c.commit?.author?.name || login || 'Community Builder';
-        const handle = login || displayName;
 
         return {
           ecoId,
@@ -671,12 +1385,12 @@
       return { commits, prs };
     }
 
-    async function fetchEcosystem(ecoId, forceRefresh = false) {
+    async function fetchEcosystemGithub(ecoId, forceRefresh = false) {
       const repo = ECOSYSTEMS[ecoId].repo;
       const cached = readCache(repo);
 
       if (!forceRefresh && cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-        const norm = normalizeData(ecoId, cached.commits, cached.prs);
+        const norm = normalizeGithubData(ecoId, cached.commits, cached.prs);
         state.ecosystems[ecoId] = { ...norm, error: null };
         state.lastUpdatedTs = Math.max(state.lastUpdatedTs || 0, cached.timestamp);
         return;
@@ -688,13 +1402,13 @@
           ghFetch(`https://api.github.com/repos/${repo}/pulls?state=open&sort=updated&direction=desc&per_page=15`),
         ]);
         writeCache(repo, rawCommits, rawPRs);
-        const norm = normalizeData(ecoId, rawCommits, rawPRs);
+        const norm = normalizeGithubData(ecoId, rawCommits, rawPRs);
         state.ecosystems[ecoId] = { ...norm, error: null };
         state.lastUpdatedTs = Date.now();
         document.getElementById('rateLimitBanner').classList.add('hidden');
       } catch (err) {
         if (cached) {
-          const norm = normalizeData(ecoId, cached.commits, cached.prs);
+          const norm = normalizeGithubData(ecoId, cached.commits, cached.prs);
           state.ecosystems[ecoId] = { ...norm, error: null };
           state.lastUpdatedTs = Math.max(state.lastUpdatedTs || 0, cached.timestamp);
         } else {
@@ -703,27 +1417,289 @@
       }
     }
 
-    async function loadAllData(forceRefresh = false) {
-      state.loading = true;
+    async function loadGithubData(forceRefresh = false) {
+      state.loadingGithub = true;
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('animate-spin');
-      renderAll();
+      renderPulseView();
 
       await Promise.all([
-        fetchEcosystem('gno', forceRefresh),
-        fetchEcosystem('atomone', forceRefresh),
+        fetchEcosystemGithub('gno', forceRefresh),
+        fetchEcosystemGithub('atomone', forceRefresh),
       ]);
 
-      state.loading = false;
+      state.loadingGithub = false;
       if (icon) icon.classList.remove('animate-spin');
       updateLastUpdatedUI();
-      renderAll();
+      renderPulseView();
     }
 
     // =========================================================================
-    // 5. AGGREGATION FOR ACTIVE FILTER
+    // 6. UI RENDERERS
     // =========================================================================
-    function getActiveData() {
+    function updateLastUpdatedUI() {
+      const el = document.getElementById('lastUpdatedLabel');
+      if (!el) return;
+      el.textContent = state.lastUpdatedTs ? `GitHub updated ${timeAgo(state.lastUpdatedTs)}` : 'Live from GitHub';
+    }
+
+    function updateRateLimitUI() {
+      const { remaining, limit } = state.rateLimit;
+      const modalText = document.getElementById('modalRateLimitText');
+      if (remaining === null || limit === null) return;
+      if (modalText) modalText.textContent = `${remaining} / ${limit}`;
+      const color = remaining > 15 ? 'bg-emerald-600' : remaining > 5 ? 'bg-amber-500' : 'bg-rose-500';
+      ['settingsDotDesktop', 'settingsDotMobile'].forEach((id) => {
+        const dot = document.getElementById(id);
+        if (dot) dot.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${color}`;
+      });
+    }
+
+    function updateHeaderControls() {
+      document.querySelectorAll('.eco-filter-btn').forEach((btn) => {
+        const active = btn.dataset.ecoFilter === state.ecoFilter;
+        btn.className = `eco-filter-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+          active
+            ? 'bg-white dark:bg-charcoalCard text-ink dark:text-stone-50 shadow-sm'
+            : 'text-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200'
+        }`;
+      });
+
+      document.querySelectorAll('.audience-btn').forEach((btn) => {
+        const active = btn.dataset.audience === state.audience;
+        btn.className = `audience-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          active
+            ? 'bg-white dark:bg-charcoalCard text-ink dark:text-stone-50 shadow-sm'
+            : 'text-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200'
+        }`;
+      });
+
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        const active = btn.dataset.mainTab === state.mainTab;
+        btn.className = `main-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+          active
+            ? 'bg-ink text-white dark:bg-stone-100 dark:text-ink shadow-sm'
+            : 'text-muted dark:text-stone-400 hover:bg-[#EFECE5] dark:hover:bg-stone-800 hover:text-ink dark:hover:text-stone-200'
+        }`;
+      });
+
+      document.querySelectorAll('.gno-net-btn').forEach((btn) => {
+        const active = btn.dataset.gnoNet === state.explorer.gnoNetwork;
+        btn.className = `gno-net-btn px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+          active
+            ? 'bg-white dark:bg-charcoalCard text-gnoSage dark:text-emerald-300 shadow-sm'
+            : 'text-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200'
+        }`;
+      });
+
+      // Show/hide main tab containers
+      document.getElementById('pulseView').classList.toggle('hidden', state.mainTab !== 'pulse');
+      document.getElementById('explorerView').classList.toggle('hidden', state.mainTab !== 'explorer');
+      document.getElementById('audienceToggleWrap').classList.toggle('opacity-50', state.mainTab === 'explorer');
+    }
+
+    function renderHeartbeatStrip() {
+      const gno = state.explorer.gno;
+      const atone = state.explorer.atomone;
+
+      const hbGnoHeight = document.getElementById('hbGnoHeight');
+      const hbGnoTime = document.getElementById('hbGnoTime');
+      const hbGnoDot = document.getElementById('hbGnoDot');
+      if (gno.latestHeight) {
+        hbGnoHeight.textContent = `#${formatNumber(gno.latestHeight)}`;
+        hbGnoTime.textContent = gno.avgBlockTime ? `(~${gno.avgBlockTime.toFixed(1)}s)` : '';
+        hbGnoDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot shrink-0';
+      } else if (gno.error) {
+        hbGnoHeight.textContent = 'Offline';
+        hbGnoTime.textContent = '';
+        hbGnoDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+      }
+
+      const hbAtoneHeight = document.getElementById('hbAtoneHeight');
+      const hbAtoneTime = document.getElementById('hbAtoneTime');
+      const hbAtoneDot = document.getElementById('hbAtoneDot');
+      if (atone.latestHeight) {
+        hbAtoneHeight.textContent = `#${formatNumber(atone.latestHeight)}`;
+        hbAtoneTime.textContent = atone.avgBlockTime ? `(~${atone.avgBlockTime.toFixed(1)}s)` : '';
+        hbAtoneDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot shrink-0';
+      } else if (atone.error) {
+        hbAtoneHeight.textContent = 'Offline';
+        hbAtoneTime.textContent = '';
+        hbAtoneDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+      }
+    }
+
+    // ---- TAB 2: LIVE BLOCK EXPLORER PANELS ----
+    function renderSingleExplorerPanel(chainKey) {
+      const isGno = chainKey === 'gno';
+      const data = state.explorer[chainKey];
+      const eco = ECOSYSTEMS[chainKey];
+      const title = isGno
+        ? (state.explorer.gnoNetwork === 'onyx' ? 'Gno.land · Onyx Testnet' : 'Gno.land · Mainnet')
+        : 'AtomOne · Mainnet';
+
+      const extLinks = isGno
+        ? `<a href="https://gnoscan.io/blocks" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gnoSage dark:text-emerald-400 hover:underline">Open GnoScan ↗</a>`
+        : `
+          <div class="flex items-center gap-3">
+            <a href="https://www.mintscan.io/atomone" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-atoneTerra dark:text-orange-400 hover:underline">Mintscan ↗</a>
+            <a href="https://ping.pub/atomone" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-muted dark:text-stone-400 hover:underline">Ping.pub ↗</a>
+          </div>
+        `;
+
+      if (data.loading && !data.blocks.length) {
+        return `
+          <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 shadow-soft animate-pulse space-y-4">
+            <div class="h-6 w-48 bg-[#EFECE5] dark:bg-stone-800 rounded-full"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="h-16 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+              <div class="h-16 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+              <div class="h-16 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+              <div class="h-16 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="h-12 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+              <div class="h-12 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+              <div class="h-12 bg-ivory dark:bg-stone-900 rounded-2xl"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (data.error && !data.blocks.length) {
+        return `
+          <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 shadow-soft space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full ${eco.dotClass}"></span>
+                <h3 class="font-serif text-xl font-semibold text-ink dark:text-stone-50">${title}</h3>
+              </div>
+              ${extLinks}
+            </div>
+            <div class="p-5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/50 space-y-3">
+              <p class="text-sm font-semibold text-amber-950 dark:text-amber-200">Public RPC nodes are briefly unreachable</p>
+              <p class="text-xs text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
+                We couldn't connect to the public ${eco.name} endpoints right now (${escapeHtml(data.error)}). You can retry, set a custom RPC in Settings, or browse directly on the external explorer above.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button data-retry-chain="${chainKey}" class="retry-chain-btn px-3.5 py-1.5 rounded-full bg-amber-700 hover:bg-amber-600 text-xs font-semibold text-white transition-colors">
+                  Retry Connection
+                </button>
+                <button class="open-settings-inline px-3.5 py-1.5 rounded-full bg-white dark:bg-charcoalCard border border-amber-300 dark:border-amber-700 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                  Custom RPC Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const totalTxs = data.blocks.reduce((sum, b) => sum + (b.numTxs || 0), 0);
+
+      return `
+        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-5 sm:p-6 shadow-soft space-y-5">
+          <!-- Panel Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full ${eco.dotClass}"></span>
+              <h3 class="font-serif text-xl font-semibold text-ink dark:text-stone-50">${title}</h3>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-ivory dark:bg-stone-800 text-muted dark:text-stone-400 border border-warmBorder/70 dark:border-stone-700">
+                ${escapeHtml(data.chainId)}
+              </span>
+            </div>
+            ${extLinks}
+          </div>
+
+          <!-- 4 Summary Stat Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] text-muted dark:text-stone-400">Latest Block</p>
+              <p class="font-mono text-sm sm:text-base font-bold text-ink dark:text-stone-50 mt-0.5">#${formatNumber(data.latestHeight)}</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] text-muted dark:text-stone-400">Avg Block Time</p>
+              <p class="font-mono text-sm sm:text-base font-bold text-ink dark:text-stone-50 mt-0.5">${data.avgBlockTime ? `~${data.avgBlockTime.toFixed(1)}s` : '—'}</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] text-muted dark:text-stone-400">Txs (Last 12)</p>
+              <p class="font-mono text-sm sm:text-base font-bold text-ink dark:text-stone-50 mt-0.5">${formatNumber(totalTxs)}</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-ivory dark:bg-stone-900/70 border border-warmBorder/80 dark:border-stone-800">
+              <p class="text-[11px] text-muted dark:text-stone-400">Status</p>
+              <p class="text-xs font-bold text-gnoSage dark:text-emerald-400 mt-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+                <span>Live</span>
+              </p>
+              <p class="text-[10px] text-muted dark:text-stone-400 truncate mt-0.5" title="${escapeHtml(data.rpcUrl || '')}">${escapeHtml(shortHost(data.rpcUrl))}</p>
+            </div>
+          </div>
+
+          <!-- Recent 12 Blocks List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted dark:text-stone-400 px-1">
+              <span>Latest 12 Blocks (Click to Inspect)</span>
+              <span>Activity</span>
+            </div>
+            <div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+              ${data.blocks
+                .map((b) => {
+                  const txPill = b.numTxs > 0
+                    ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isGno ? 'bg-gnoTint text-gnoSage dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-atoneTint text-atoneTerra dark:bg-orange-950/60 dark:text-orange-300'}">${b.numTxs} ${b.numTxs === 1 ? 'tx' : 'txs'}</span>`
+                    : `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#EFECE5]/80 dark:bg-stone-800 text-muted dark:text-stone-400">0 txs · heartbeat</span>`;
+
+                  return `
+                    <button
+                      data-inspect-chain="${chainKey}"
+                      data-inspect-height="${b.height}"
+                      class="block-row-btn w-full text-left p-3.5 rounded-2xl bg-ivory hover:bg-[#F3EFE8] dark:bg-stone-900/60 dark:hover:bg-stone-800/80 border border-warmBorder/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-all flex items-center justify-between gap-3"
+                    >
+                      <div class="min-w-0 space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono text-xs sm:text-sm font-bold text-ink dark:text-stone-100">#${formatNumber(b.height)}</span>
+                          <span class="text-[11px] text-muted dark:text-stone-400">${timeAgo(b.time)}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted dark:text-stone-400">
+                          <span class="font-mono">Proposer: ${escapeHtml(truncateMiddle(b.proposer, 6, 4))}</span>
+                          <span class="font-mono hidden sm:inline">Hash: ${escapeHtml(truncateMiddle(b.hash, 6, 4))}</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        ${txPill}
+                        <span class="text-muted dark:text-stone-500 text-xs">›</span>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExplorerPanels() {
+      const grid = document.getElementById('explorerPanelsGrid');
+      const chains = state.ecoFilter === 'both' ? ['gno', 'atomone'] : [state.ecoFilter];
+      grid.className = chains.length === 2 ? 'grid grid-cols-1 lg:grid-cols-2 gap-6' : 'grid grid-cols-1 gap-6';
+      grid.innerHTML = chains.map(renderSingleExplorerPanel).join('');
+
+      grid.querySelectorAll('.block-row-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openBlockInspector(btn.dataset.inspectChain, parseInt(btn.dataset.inspectHeight, 10));
+        });
+      });
+
+      grid.querySelectorAll('.retry-chain-btn').forEach((btn) => {
+        btn.addEventListener('click', () => refreshExplorerData(true));
+      });
+
+      grid.querySelectorAll('.open-settings-inline').forEach((btn) => {
+        btn.addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
+      });
+    }
+
+    // ---- TAB 1: COMMUNITY PULSE RENDERERS ----
+    function getActiveGithubData() {
       const ids = state.ecoFilter === 'both' ? ['gno', 'atomone'] : [state.ecoFilter];
       let commits = [];
       let prs = [];
@@ -739,7 +1715,7 @@
     function computeMVDs(commits) {
       const map = new Map();
       commits.forEach((c) => {
-        if (c.isBot) return; // Filter out automated bots from MVD spotlight
+        if (c.isBot) return;
         if (!map.has(c.authorKey)) {
           map.set(c.authorKey, {
             key: c.authorKey,
@@ -768,95 +1744,38 @@
         .sort((a, b) => b.count - a.count);
     }
 
-    // =========================================================================
-    // 6. SECTION RENDERERS
-    // =========================================================================
-    function updateLastUpdatedUI() {
-      const el = document.getElementById('lastUpdatedLabel');
-      if (!el) return;
-      el.textContent = state.lastUpdatedTs ? `Updated ${timeAgo(state.lastUpdatedTs)}` : 'Live from GitHub';
-    }
-
-    function updateRateLimitUI() {
-      const { remaining, limit } = state.rateLimit;
-      const modalText = document.getElementById('modalRateLimitText');
-      const dot = document.getElementById('settingsDot');
-      if (remaining === null || limit === null) return;
-      if (modalText) modalText.textContent = `${remaining} / ${limit}`;
-      if (dot) {
-        dot.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${
-          remaining > 15 ? 'bg-teal-500' : remaining > 5 ? 'bg-amber-500' : 'bg-rose-500'
-        }`;
-      }
-    }
-
-    function updateHeaderControls() {
-      document.querySelectorAll('.eco-filter-btn').forEach((btn) => {
-        const active = btn.dataset.ecoFilter === state.ecoFilter;
-        btn.className = `eco-filter-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-          active
-            ? 'bg-white dark:bg-charcoalCard text-stone-900 dark:text-stone-50 shadow-sm'
-            : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-        }`;
-      });
-
-      document.querySelectorAll('.audience-btn').forEach((btn) => {
-        const active = btn.dataset.audience === state.audience;
-        btn.className = `audience-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-          active
-            ? 'bg-white dark:bg-charcoalCard text-stone-900 dark:text-stone-50 shadow-sm'
-            : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-        }`;
-      });
-    }
-
-    function renderAvatar(avatarUrl, name, sizeClass = 'w-12 h-12 text-sm') {
-      const initials = escapeHtml(getInitials(name));
-      if (avatarUrl) {
-        return `
-          <img
-            src="${escapeHtml(avatarUrl)}"
-            alt="${escapeHtml(name)}"
-            class="${sizeClass} rounded-full object-cover border-2 border-white dark:border-stone-700 shadow-sm shrink-0 bg-stone-200 dark:bg-stone-800"
-            onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 font-bold flex items-center justify-center border-2 border-white dark:border-stone-700 shrink-0\\'>${initials}</div>'"
-          />
-        `;
-      }
-      return `
-        <div class="${sizeClass} rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 font-bold flex items-center justify-center border-2 border-white dark:border-stone-700 shrink-0">
-          ${initials}
-        </div>
-      `;
-    }
-
-    function renderLoadingSkeleton() {
-      const skel = `
-        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-soft animate-pulse space-y-4">
-          <div class="h-6 w-48 bg-stone-200/80 dark:bg-stone-800 rounded-full"></div>
-          <div class="h-4 w-full bg-stone-100 dark:bg-stone-800/70 rounded-full"></div>
-          <div class="h-4 w-5/6 bg-stone-100 dark:bg-stone-800/70 rounded-full"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div class="h-24 bg-stone-100 dark:bg-stone-800/70 rounded-2xl"></div>
-            <div class="h-24 bg-stone-100 dark:bg-stone-800/70 rounded-2xl"></div>
-            <div class="h-24 bg-stone-100 dark:bg-stone-800/70 rounded-2xl"></div>
+    function renderPulseView() {
+      updateHeaderControls();
+      if (state.loadingGithub && !state.ecosystems.gno.commits.length && !state.ecosystems.atomone.commits.length) {
+        const skel = `
+          <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 sm:p-8 shadow-soft animate-pulse space-y-4">
+            <div class="h-6 w-48 bg-[#EFECE5] dark:bg-stone-800 rounded-full"></div>
+            <div class="h-4 w-full bg-ivory dark:bg-stone-800/70 rounded-full"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div class="h-24 bg-ivory dark:bg-stone-800/70 rounded-2xl"></div>
+              <div class="h-24 bg-ivory dark:bg-stone-800/70 rounded-2xl"></div>
+              <div class="h-24 bg-ivory dark:bg-stone-800/70 rounded-2xl"></div>
+            </div>
           </div>
-        </div>
-      `;
-      document.getElementById('digestSection').innerHTML = skel;
-      document.getElementById('mvdSection').innerHTML = skel;
-      document.getElementById('energySection').innerHTML = '';
-      document.getElementById('feedSection').innerHTML = '';
+        `;
+        document.getElementById('digestSection').innerHTML = skel;
+        document.getElementById('mvdSection').innerHTML = skel;
+        document.getElementById('energySection').innerHTML = '';
+        document.getElementById('feedSection').innerHTML = '';
+        return;
+      }
+
+      const active = getActiveGithubData();
+      renderDigest(active);
+      renderMVDs(active);
+      renderEnergyBreakdown(active);
+      renderFeed(active);
     }
 
-    // 1. DIGEST HERO + BIG PICTURE HIGHLIGHTS
     function renderDigest(active) {
       const { commits, prs } = active;
-      const scopeName =
-        state.ecoFilter === 'both'
-          ? 'Gno.land and AtomOne'
-          : ECOSYSTEMS[state.ecoFilter].name;
+      const scopeName = state.ecoFilter === 'both' ? 'Gno.land and AtomOne' : ECOSYSTEMS[state.ecoFilter].name;
 
-      // Aggregate category counts across active commits + PRs
       const catMap = new Map();
       [...commits, ...prs].forEach((item) => {
         const key = item.category.id;
@@ -881,15 +1800,15 @@
       const highlights = rankedCats.slice(0, 4);
 
       document.getElementById('digestSection').innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-6">
+        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-6">
           <div class="space-y-2.5 max-w-3xl">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gnoSage dark:text-emerald-400">
               <span>✨</span> What's Happening Right Now
             </span>
-            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-stone-50 leading-snug">
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink dark:text-stone-50 leading-snug">
               The Big Picture for ${scopeName}
             </h2>
-            <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
+            <p class="text-sm sm:text-base text-muted dark:text-stone-300 leading-relaxed">
               ${summaryParagraph}
             </p>
           </div>
@@ -898,17 +1817,17 @@
             ${highlights
               .map(
                 (h) => `
-                <div class="p-4 rounded-2xl ${h.tintBg} border border-stone-200/60 dark:border-stone-800/80 space-y-2 transition-transform hover:-translate-y-0.5">
+                <div class="p-4 rounded-2xl ${h.tintBg} border border-warmBorder/70 dark:border-stone-800/80 space-y-2 transition-transform hover:-translate-y-0.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-2xl">${h.icon}</span>
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${h.pillClass}">
                       ${h.count} ${h.count === 1 ? 'update' : 'updates'}
                     </span>
                   </div>
-                  <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <h3 class="text-sm font-bold text-ink dark:text-stone-100 leading-snug">
                     ${h.highlightTitle}
                   </h3>
-                  <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p class="text-xs text-muted dark:text-stone-400 leading-relaxed">
                     ${h.explanation}
                   </p>
                 </div>
@@ -920,7 +1839,6 @@
       `;
     }
 
-    // 2. MVD — MOST VALUED DEVS SPOTLIGHT
     function renderMVDs(active) {
       const mvds = computeMVDs(active.commits);
       const metricLabel = state.audience === 'simple' ? 'Updates Shipped' : 'Commits';
@@ -940,36 +1858,36 @@
           emoji: '🥇',
           cardBg: 'bg-gradient-to-b from-amber-50/90 to-white dark:from-amber-950/35 dark:to-charcoalCard',
           border: 'border-amber-200 dark:border-amber-800/60',
-          badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
+          badge: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
         },
         {
           rank: '2nd',
           emoji: '🥈',
-          cardBg: 'bg-gradient-to-b from-stone-100/90 to-white dark:from-stone-800/50 dark:to-charcoalCard',
-          border: 'border-stone-200 dark:border-stone-700',
-          badge: 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-200',
+          cardBg: 'bg-gradient-to-b from-[#F3EFE8] to-white dark:from-stone-800/50 dark:to-charcoalCard',
+          border: 'border-warmBorder dark:border-stone-700',
+          badge: 'bg-[#EFECE5] text-ink dark:bg-stone-800 dark:text-stone-200',
         },
         {
           rank: '3rd',
           emoji: '🥉',
           cardBg: 'bg-gradient-to-b from-orange-50/80 to-white dark:from-orange-950/30 dark:to-charcoalCard',
           border: 'border-orange-200/80 dark:border-orange-900/50',
-          badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200',
+          badge: 'bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-200',
         },
       ];
 
       document.getElementById('mvdSection').innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-6">
+        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-atoneTerra dark:text-orange-400">
                 <span>🏆</span> Community Spotlight
               </span>
-              <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50 mt-1">
+              <h2 class="font-serif text-2xl font-semibold text-ink dark:text-stone-50 mt-1">
                 MVD — Most Valued Devs
               </h2>
             </div>
-            <p class="text-xs text-stone-500 dark:text-stone-400">
+            <p class="text-xs text-muted dark:text-stone-400">
               Celebrating the builders shipping the most recent improvements (bots filtered out).
             </p>
           </div>
@@ -980,10 +1898,7 @@
               .map((dev, idx) => {
                 const m = medals[idx];
                 const ecoBadges = dev.ecosystems
-                  .map(
-                    (id) =>
-                      `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${ECOSYSTEMS[id].badgeClass}">${ECOSYSTEMS[id].name}</span>`
-                  )
+                  .map((id) => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${ECOSYSTEMS[id].badgeClass}">${ECOSYSTEMS[id].name}</span>`)
                   .join('');
 
                 return `
@@ -992,10 +1907,10 @@
                       <div class="flex items-center gap-3 min-w-0">
                         ${renderAvatar(dev.avatar, dev.name, 'w-12 h-12 text-sm')}
                         <div class="min-w-0">
-                          <h3 class="text-sm font-bold text-stone-900 dark:text-stone-50 truncate group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">
+                          <h3 class="text-sm font-bold text-ink dark:text-stone-50 truncate group-hover:text-gnoSage dark:group-hover:text-emerald-300 transition-colors">
                             ${escapeHtml(dev.name)}
                           </h3>
-                          ${dev.login ? `<p class="text-xs text-stone-500 dark:text-stone-400 truncate">@${escapeHtml(dev.login)}</p>` : ''}
+                          ${dev.login ? `<p class="text-xs text-muted dark:text-stone-400 truncate">@${escapeHtml(dev.login)}</p>` : ''}
                         </div>
                       </div>
                       <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${m.badge} shrink-0">
@@ -1003,19 +1918,19 @@
                       </span>
                     </div>
 
-                    <div class="flex items-baseline justify-between border-t border-stone-200/60 dark:border-stone-800/80 pt-3.5">
+                    <div class="flex items-baseline justify-between border-t border-warmBorder/70 dark:border-stone-800/80 pt-3.5">
                       <div>
-                        <span class="font-serif text-2xl font-bold text-stone-900 dark:text-stone-50">${dev.count}</span>
-                        <span class="text-xs text-stone-500 dark:text-stone-400 ml-1">${metricLabel}</span>
+                        <span class="font-serif text-2xl font-bold text-ink dark:text-stone-50">${dev.count}</span>
+                        <span class="text-xs text-muted dark:text-stone-400 ml-1">${metricLabel}</span>
                       </div>
-                      <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+                      <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-ivory dark:bg-stone-800 text-ink dark:text-stone-300">
                         ${escapeHtml(dev.topFocus)}
                       </span>
                     </div>
 
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex flex-wrap gap-1.5">${ecoBadges}</div>
-                      <span class="text-xs font-semibold text-stone-400 group-hover:text-stone-800 dark:group-hover:text-stone-200 transition-colors">
+                      <span class="text-xs font-semibold text-muted group-hover:text-ink dark:group-hover:text-stone-200 transition-colors">
                         Profile ↗
                       </span>
                     </div>
@@ -1025,12 +1940,11 @@
               .join('')}
           </div>
 
-          <!-- Runners-up (#4 - #8) -->
           ${
             runnersUp.length
               ? `
                 <div class="pt-2 space-y-3">
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-muted dark:text-stone-400">
                     Also Making Waves
                   </h3>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -1038,24 +1952,24 @@
                       .map((dev, i) => {
                         const pct = Math.max(12, Math.round((dev.count / maxCount) * 100));
                         return `
-                          <a href="${escapeHtml(dev.url)}" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors space-y-2.5">
+                          <a href="${escapeHtml(dev.url)}" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors space-y-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <span class="text-xs font-bold text-stone-400 w-4 shrink-0">#${i + 4}</span>
+                              <span class="text-xs font-bold text-muted w-4 shrink-0">#${i + 4}</span>
                               ${renderAvatar(dev.avatar, dev.name, 'w-8 h-8 text-[11px]')}
                               <div class="min-w-0 flex-1">
-                                <p class="text-xs font-bold text-stone-800 dark:text-stone-100 truncate group-hover:text-teal-700 dark:group-hover:text-teal-300">
+                                <p class="text-xs font-bold text-ink dark:text-stone-100 truncate group-hover:text-gnoSage dark:group-hover:text-emerald-300">
                                   ${escapeHtml(dev.name)}
                                 </p>
-                                <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(dev.topFocus)}</p>
+                                <p class="text-[11px] text-muted dark:text-stone-400 truncate">${escapeHtml(dev.topFocus)}</p>
                               </div>
                             </div>
                             <div class="space-y-1">
-                              <div class="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
+                              <div class="flex items-center justify-between text-[11px] text-muted dark:text-stone-400">
                                 <span>${dev.count} ${state.audience === 'simple' ? 'updates' : 'commits'}</span>
                                 <span>${dev.ecosystems.map((id) => ECOSYSTEMS[id].name).join(' & ')}</span>
                               </div>
-                              <div class="w-full h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
-                                <div class="h-full rounded-full bg-teal-500/80 dark:bg-teal-400/80" style="width: ${pct}%"></div>
+                              <div class="w-full h-1.5 rounded-full bg-[#EFECE5] dark:bg-stone-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gnoSage/80 dark:bg-emerald-400/80" style="width: ${pct}%"></div>
                               </div>
                             </div>
                           </a>
@@ -1071,26 +1985,27 @@
       `;
     }
 
-    // 3. WHERE ENERGY IS GOING (PRIORITY BREAKDOWN)
     function renderEnergyBreakdown(active) {
       const renderEcoBreakdownCard = (ecoId) => {
         const eco = ECOSYSTEMS[ecoId];
         const items = [...(state.ecosystems[ecoId].commits || []), ...(state.ecosystems[ecoId].prs || [])];
         const total = items.length || 1;
 
-        const buckets = eco.categories.map((cat) => {
-          const count = items.filter((i) => i.category.id === cat.id).length;
-          return { ...cat, count, percent: Math.round((count / total) * 100) };
-        }).sort((a, b) => b.count - a.count);
+        const buckets = eco.categories
+          .map((cat) => {
+            const count = items.filter((i) => i.category.id === cat.id).length;
+            return { ...cat, count, percent: Math.round((count / total) * 100) };
+          })
+          .sort((a, b) => b.count - a.count);
 
         return `
-          <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 p-6 shadow-soft space-y-5">
+          <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 shadow-soft space-y-5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full ${eco.dotClass}"></span>
-                <h3 class="font-serif text-xl font-semibold text-stone-900 dark:text-stone-50">${eco.name} Focus Areas</h3>
+                <h3 class="font-serif text-xl font-semibold text-ink dark:text-stone-50">${eco.name} Focus Areas</h3>
               </div>
-              <span class="text-xs text-stone-500 dark:text-stone-400">${items.length} recent items</span>
+              <span class="text-xs text-muted dark:text-stone-400">${items.length} recent items</span>
             </div>
 
             <div class="space-y-4">
@@ -1099,13 +2014,13 @@
                   (b) => `
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs sm:text-sm">
-                      <span class="font-semibold text-stone-800 dark:text-stone-100">${b.icon} ${b.label}</span>
-                      <span class="font-bold text-stone-700 dark:text-stone-300">${b.percent}%</span>
+                      <span class="font-semibold text-ink dark:text-stone-100">${b.icon} ${b.label}</span>
+                      <span class="font-bold text-ink dark:text-stone-300">${b.percent}%</span>
                     </div>
-                    <div class="w-full h-3 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                    <div class="w-full h-2.5 rounded-full bg-[#EFECE5] dark:bg-stone-800 overflow-hidden">
                       <div class="h-full rounded-full ${b.barColor} transition-all duration-500" style="width: ${Math.max(b.percent, b.count > 0 ? 5 : 0)}%"></div>
                     </div>
-                    <p class="text-xs text-stone-500 dark:text-stone-400">${b.explanation}</p>
+                    <p class="text-xs text-muted dark:text-stone-400">${b.explanation}</p>
                   </div>
                 `
                 )
@@ -1119,8 +2034,8 @@
       document.getElementById('energySection').innerHTML = `
         <div class="space-y-4">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Priority Breakdown</span>
-            <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50 mt-0.5">Where Energy Is Going</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-muted dark:text-stone-400">Priority Breakdown</span>
+            <h2 class="font-serif text-2xl font-semibold text-ink dark:text-stone-50 mt-0.5">Where Energy Is Going</h2>
           </div>
           <div class="${gridClass}">
             ${active.ids.map(renderEcoBreakdownCard).join('')}
@@ -1129,7 +2044,6 @@
       `;
     }
 
-    // 4. RECENT UPDATES FEED (SIMPLE VS DEVELOPER VIEW)
     function renderFeed(active) {
       const isSimple = state.audience === 'simple';
       const items = state.feedTab === 'commits' ? active.commits : active.prs;
@@ -1143,53 +2057,52 @@
 
               if (isSimple) {
                 return `
-                  <div class="p-4 sm:p-5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-stone-300 dark:hover:border-stone-700 transition-colors">
+                  <div class="p-4 sm:p-5 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-stone-300 dark:hover:border-stone-700 transition-colors">
                     <div class="flex items-start gap-3.5 min-w-0">
                       ${renderAvatar(item.authorAvatar, item.authorName, 'w-10 h-10 text-xs mt-0.5')}
                       <div class="min-w-0 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${item.badge.cls}">${item.badge.label}</span>
                           <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${eco.badgeClass}">${eco.name}</span>
-                          <span class="text-xs text-stone-500 dark:text-stone-400">${timeAgo(item.date)}</span>
+                          <span class="text-xs text-muted dark:text-stone-400">${timeAgo(item.date)}</span>
                         </div>
-                        <p class="text-sm font-semibold text-stone-900 dark:text-stone-100 leading-snug">
+                        <p class="text-sm font-semibold text-ink dark:text-stone-100 leading-snug">
                           ${escapeHtml(item.cleanTitle)}
                         </p>
-                        <p class="text-xs text-stone-500 dark:text-stone-400">
-                          By <span class="font-medium text-stone-700 dark:text-stone-300">${escapeHtml(item.authorName)}</span> · ${item.category.icon} ${item.category.label}
+                        <p class="text-xs text-muted dark:text-stone-400">
+                          By <span class="font-medium text-ink dark:text-stone-300">${escapeHtml(item.authorName)}</span> · ${item.category.icon} ${item.category.label}
                         </p>
                       </div>
                     </div>
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center px-3.5 py-2 rounded-full bg-white dark:bg-charcoalCard border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-teal-600 dark:hover:border-teal-400 transition-colors shrink-0">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center px-3.5 py-2 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-xs font-semibold text-ink dark:text-stone-200 hover:border-gnoSage dark:hover:border-emerald-400 transition-colors shrink-0">
                       View on GitHub ↗
                     </a>
                   </div>
                 `;
               } else {
-                // Developer View: raw messages, short SHAs, repo paths, PR numbers/labels
                 return `
-                  <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="p-4 rounded-2xl bg-ivory dark:bg-stone-900/60 border border-warmBorder/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="min-w-0 flex-1 space-y-1.5">
                       <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span class="font-mono px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">${escapeHtml(item.repo)}</span>
+                        <span class="font-mono px-2 py-0.5 rounded-md bg-[#EFECE5] dark:bg-stone-800 text-ink dark:text-stone-300">${escapeHtml(item.repo)}</span>
                         <span class="px-2 py-0.5 rounded-full font-semibold ${item.category.pillClass}">${item.category.label}</span>
-                        ${isPR && item.draft ? '<span class="px-2 py-0.5 rounded-full bg-stone-200 dark:bg-stone-800 text-stone-500">Draft</span>' : ''}
+                        ${isPR && item.draft ? '<span class="px-2 py-0.5 rounded-full bg-[#EFECE5] dark:bg-stone-800 text-muted">Draft</span>' : ''}
                       </div>
-                      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm font-mono font-medium text-stone-900 dark:text-stone-100 hover:text-teal-700 dark:hover:text-teal-300 break-words">
-                        ${isPR ? `<span class="text-stone-400 mr-1">#${item.number}</span>` : ''}${escapeHtml(isPR ? item.rawTitle : item.rawMessage)}
+                      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm font-mono font-medium text-ink dark:text-stone-100 hover:text-gnoSage dark:hover:text-emerald-300 break-words">
+                        ${isPR ? `<span class="text-muted mr-1">#${item.number}</span>` : ''}${escapeHtml(isPR ? item.rawTitle : item.rawMessage)}
                       </a>
-                      <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                      <div class="flex flex-wrap items-center gap-2 text-xs text-muted dark:text-stone-400">
                         <span>@${escapeHtml(item.authorLogin || item.authorName)}</span>
                         <span>•</span>
                         <span>${timeAgo(item.date)}</span>
                         ${
                           isPR && item.labels.length
-                            ? item.labels.slice(0, 3).map((l) => `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-stone-200/70 dark:bg-stone-800">${escapeHtml(l)}</span>`).join('')
+                            ? item.labels.slice(0, 3).map((l) => `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#EFECE5] dark:bg-stone-800">${escapeHtml(l)}</span>`).join('')
                             : ''
                         }
                       </div>
                     </div>
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center font-mono text-xs px-3 py-1.5 rounded-full bg-white dark:bg-charcoalCard border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-teal-500 shrink-0">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center font-mono text-xs px-3 py-1.5 rounded-full bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-700 text-ink dark:text-stone-300 hover:border-gnoSage shrink-0">
                       ${isPR ? `#${item.number}` : item.shortSha}
                     </a>
                   </div>
@@ -1197,32 +2110,32 @@
               }
             })
             .join('')
-        : `<p class="text-sm text-stone-500 text-center py-8">No recent items found for this view.</p>`;
+        : `<p class="text-sm text-muted text-center py-8">No recent items found for this view.</p>`;
 
       document.getElementById('feedSection').innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-5">
+        <div class="rounded-3xl bg-white dark:bg-charcoalCard border border-warmBorder dark:border-stone-800 p-6 sm:p-8 shadow-soft space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
+              <h2 class="font-serif text-2xl font-semibold text-ink dark:text-stone-50">
                 ${isSimple ? 'Recent Community Updates' : 'Live Repository Feed'}
               </h2>
-              <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+              <p class="text-xs sm:text-sm text-muted dark:text-stone-400 mt-0.5">
                 ${isSimple ? 'Translated from GitHub into quick, readable highlights.' : 'Raw commit messages, SHAs, and open pull requests.'}
               </p>
             </div>
 
-            <div class="flex items-center bg-stone-100 dark:bg-stone-900 p-1 rounded-full border border-stone-200/70 dark:border-stone-800 self-start sm:self-auto">
+            <div class="flex items-center bg-[#EFECE5] dark:bg-stone-900 p-1 rounded-full border border-warmBorder/70 dark:border-stone-800 self-start sm:self-auto">
               <button data-feed-tab="commits" class="feed-tab-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                 state.feedTab === 'commits'
-                  ? 'bg-white dark:bg-charcoalCard text-stone-900 dark:text-stone-50 shadow-sm'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-charcoalCard text-ink dark:text-stone-50 shadow-sm'
+                  : 'text-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200'
               }">
                 ${isSimple ? 'Recently Shipped' : 'Commits'} (${active.commits.length})
               </button>
               <button data-feed-tab="prs" class="feed-tab-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                 state.feedTab === 'prs'
-                  ? 'bg-white dark:bg-charcoalCard text-stone-900 dark:text-stone-50 shadow-sm'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-charcoalCard text-ink dark:text-stone-50 shadow-sm'
+                  : 'text-muted dark:text-stone-400 hover:text-ink dark:hover:text-stone-200'
               }">
                 ${isSimple ? 'In the Works' : 'Open PRs'} (${active.prs.length})
               </button>
@@ -1238,59 +2151,59 @@
       document.querySelectorAll('.feed-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.feedTab = btn.dataset.feedTab;
-          renderFeed(getActiveData());
+          renderFeed(getActiveGithubData());
         });
       });
     }
 
-    function renderAll() {
-      updateHeaderControls();
-      if (state.loading && !state.ecosystems.gno.commits.length && !state.ecosystems.atomone.commits.length) {
-        renderLoadingSkeleton();
-        return;
-      }
-      const active = getActiveData();
-      renderDigest(active);
-      renderMVDs(active);
-      renderEnergyBreakdown(active);
-      renderFeed(active);
-    }
-
     // =========================================================================
-    // 7. THEME, ACCORDION & SETTINGS EVENTS
+    // 7. THEME, NAVIGATION & SETTINGS EVENTS
     // =========================================================================
     function applyTheme() {
       document.documentElement.classList.toggle('dark', state.theme === 'dark');
       localStorage.setItem('community_pulse_theme', state.theme);
+      const btn = document.getElementById('modalThemeToggleBtn');
+      if (btn) btn.textContent = state.theme === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+    }
+
+    function switchMainTab(tab) {
+      state.mainTab = tab;
+      updateHeaderControls();
+      if (tab === 'explorer') {
+        renderExplorerPanels();
+      } else {
+        renderPulseView();
+      }
     }
 
     function initEvents() {
       applyTheme();
 
-      const toggleTheme = () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        applyTheme();
-      };
-      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
-      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+      // Main Tabs
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+      });
+      document.getElementById('jumpToExplorerBtn').addEventListener('click', () => switchMainTab('explorer'));
 
-      // Ecosystem filter pills
+      // Ecosystem Filter
       document.querySelectorAll('.eco-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.ecoFilter = btn.dataset.ecoFilter;
-          renderAll();
+          updateHeaderControls();
+          renderPulseView();
+          if (state.mainTab === 'explorer') renderExplorerPanels();
         });
       });
 
-      // Audience view toggle
+      // Simple / Dev View
       document.querySelectorAll('.audience-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.audience = btn.dataset.audience;
-          renderAll();
+          renderPulseView();
         });
       });
 
-      // Cheat sheet accordion
+      // GitHub Cheat Sheet Accordion
       const csToggle = document.getElementById('cheatSheetToggle');
       const csBody = document.getElementById('cheatSheetBody');
       const csArrow = document.getElementById('cheatSheetArrow');
@@ -1299,56 +2212,131 @@
         csArrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
       });
 
-      // Settings modal
-      const modal = document.getElementById('settingsModal');
+      // Explorer Glossary Accordion
+      const egToggle = document.getElementById('explorerGlossaryToggle');
+      const egBody = document.getElementById('explorerGlossaryBody');
+      const egArrow = document.getElementById('explorerGlossaryArrow');
+      egToggle.addEventListener('click', () => {
+        const isHidden = egBody.classList.toggle('hidden');
+        egArrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      // Explorer Auto-Refresh Toggle
+      document.getElementById('toggleAutoRefreshBtn').addEventListener('click', () => {
+        state.explorer.autoRefresh = !state.explorer.autoRefresh;
+        const btn = document.getElementById('toggleAutoRefreshBtn');
+        const dot = document.getElementById('autoRefreshDot');
+        const lbl = document.getElementById('autoRefreshLabel');
+        if (state.explorer.autoRefresh) {
+          btn.className = 'px-3.5 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-2 bg-gnoTint text-gnoSage border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
+          lbl.textContent = 'Live (6s) · Pause';
+          startExplorerPolling();
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-2 bg-ivory text-muted border-warmBorder dark:bg-stone-800 dark:text-stone-400 dark:border-stone-700';
+          dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+          lbl.textContent = 'Paused · Resume';
+          stopExplorerPolling();
+        }
+      });
+
+      // Manual Explorer Refresh
+      document.getElementById('manualExplorerRefreshBtn').addEventListener('click', () => refreshExplorerData(true));
+
+      // Gno.land Network Selector (Mainnet vs Onyx)
+      document.querySelectorAll('.gno-net-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.explorer.gnoNetwork = btn.dataset.gnoNet;
+          state.explorer.gno.loading = true;
+          state.explorer.gno.blocks = [];
+          updateHeaderControls();
+          renderExplorerPanels();
+          refreshExplorerData(true);
+        });
+      });
+
+      // Block Height Jump / Search
+      document.getElementById('blockSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const chain = document.getElementById('blockSearchChain').value;
+        const height = parseInt(document.getElementById('blockSearchInput').value, 10);
+        if (!height || height < 1) {
+          showToast('Enter a valid block height');
+          return;
+        }
+        openBlockInspector(chain, height);
+      });
+
+      // Block Inspector Modal Close
+      const inspectorModal = document.getElementById('blockInspectorModal');
+      document.getElementById('closeInspectorBtn').addEventListener('click', () => inspectorModal.classList.add('hidden'));
+      inspectorModal.addEventListener('click', (e) => { if (e.target === inspectorModal) inspectorModal.classList.add('hidden'); });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
       const tokenInput = document.getElementById('ghTokenInput');
-      if (state.token) tokenInput.value = state.token;
+      const gnoRpcInput = document.getElementById('customGnoRpcInput');
+      const atoneRpcInput = document.getElementById('customAtoneRpcInput');
 
-      const openModal = () => modal.classList.remove('hidden');
-      const closeModal = () => modal.classList.add('hidden');
+      tokenInput.value = state.token;
+      gnoRpcInput.value = state.customGnoRpc;
+      atoneRpcInput.value = state.customAtoneRpc;
 
-      document.getElementById('openSettingsDesktop').addEventListener('click', openModal);
-      document.getElementById('openSettingsMobile').addEventListener('click', openModal);
-      document.getElementById('openSettingsFromBanner').addEventListener('click', openModal);
-      document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      const openSettings = () => settingsModal.classList.remove('hidden');
+      const closeSettings = () => settingsModal.classList.add('hidden');
+
+      document.getElementById('openSettingsDesktop').addEventListener('click', openSettings);
+      document.getElementById('openSettingsMobile').addEventListener('click', openSettings);
+      document.getElementById('openSettingsFromBanner').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettings(); });
+
+      document.getElementById('modalThemeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
 
       document.getElementById('forceRefreshBtn').addEventListener('click', () => {
-        closeModal();
-        loadAllData(true);
+        closeSettings();
+        loadGithubData(true);
       });
 
-      document.getElementById('saveTokenBtn').addEventListener('click', () => {
-        const val = tokenInput.value.trim();
-        state.token = val;
-        if (val) localStorage.setItem('gh_progress_tracker_token', val);
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.token = tokenInput.value.trim();
+        state.customGnoRpc = gnoRpcInput.value.trim();
+        state.customAtoneRpc = atoneRpcInput.value.trim();
+
+        if (state.token) localStorage.setItem('gh_progress_tracker_token', state.token);
         else localStorage.removeItem('gh_progress_tracker_token');
-        closeModal();
-        loadAllData(true);
-      });
 
-      document.getElementById('clearTokenBtn').addEventListener('click', () => {
-        state.token = '';
-        tokenInput.value = '';
-        localStorage.removeItem('gh_progress_tracker_token');
-        closeModal();
-        loadAllData(true);
+        if (state.customGnoRpc) localStorage.setItem('custom_gno_rpc', state.customGnoRpc);
+        else localStorage.removeItem('custom_gno_rpc');
+
+        if (state.customAtoneRpc) localStorage.setItem('custom_atone_rpc', state.customAtoneRpc);
+        else localStorage.removeItem('custom_atone_rpc');
+
+        closeSettings();
+        showToast('Settings saved');
+        loadGithubData(true);
+        refreshExplorerData(true);
       });
 
       document.getElementById('clearCacheBtn').addEventListener('click', () => {
         localStorage.removeItem(getCacheKey(ECOSYSTEMS.gno.repo));
         localStorage.removeItem(getCacheKey(ECOSYSTEMS.atomone.repo));
-        closeModal();
-        loadAllData(true);
+        closeSettings();
+        showToast('Cache cleared');
+        loadGithubData(true);
       });
 
-      // Keep "Updated X mins ago" fresh every minute
       setInterval(updateLastUpdatedUI, 60000);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
-      loadAllData(false);
+      loadGithubData(false);
+      refreshExplorerData(false);
+      startExplorerPolling();
     });
   </script>
 </body>
