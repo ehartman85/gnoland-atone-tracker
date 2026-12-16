@@ -1014,15 +1014,42 @@
     .article-prose pre { background: #1C1917; color: #F5F2EC; padding: 14px; border-radius: var(--radius-sm); overflow-x: auto; margin: 14px 0; }
     .article-prose pre code { background: transparent; padding: 0; color: inherit; }
 
-    .toast {
-      position: fixed; bottom: 24px; right: 24px; z-index: 1200;
-      background: var(--ink); color: var(--bg-card);
-      padding: 10px 18px; border-radius: var(--radius-pill);
-      font-size: 13px; font-weight: 600; box-shadow: var(--shadow-hover);
-      opacity: 0; transform: translateY(10px); pointer-events: none;
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      background: var(--ink);
+      color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-hover);
+      opacity: 0;
+      transform: translateY(10px);
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-item.show { opacity: 1; transform: translateY(0); }
+    .toast-item.toast-success { background: var(--gno); color: #FFFFFF; border-color: var(--gno-dark); }
+    .toast-item.toast-error { background: var(--neg-text); color: #FFFFFF; border-color: var(--neg-text); }
+    .toast-item.toast-warning { background: var(--photon); color: #FFFFFF; border-color: var(--photon-dark); }
+    [data-theme="dark"] .toast-item.toast-success,
+    [data-theme="dark"] .toast-item.toast-warning { color: #141210; }
     .empty-state { padding: 36px 20px; text-align: center; color: var(--muted); font-size: 14px; }
 
     /* =========================================================================
@@ -1560,8 +1587,8 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
   <!-- =========================================================================
        8. MODULAR APPLICATION JAVASCRIPT
@@ -1904,6 +1931,30 @@
         ]);
       }
 
+      function showToast(message, type = 'info', duration = 3500) {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          container.className = 'toast-container';
+          container.setAttribute('role', 'status');
+          container.setAttribute('aria-live', 'polite');
+          document.body.appendChild(container);
+        }
+        const item = document.createElement('div');
+        const variant = ['info', 'success', 'error', 'warning'].includes(type) ? type : 'info';
+        item.className = `toast-item toast-${variant}`;
+        item.textContent = String(message ?? '');
+        container.appendChild(item);
+        requestAnimationFrame(() => item.classList.add('show'));
+        setTimeout(() => {
+          item.classList.remove('show');
+          setTimeout(() => item.remove(), 220);
+        }, Math.max(800, Number(duration) || 3500));
+      }
+      window.showToast = showToast;
+      const toast = showToast;
+
       function copyText(text) {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -1913,9 +1964,9 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Copied to clipboard');
+          showToast('Copied to clipboard', 'success');
         } catch {
-          showToast('Copy failed');
+          showToast('Copy failed', 'error');
         }
         document.body.removeChild(ta);
       }
@@ -3334,7 +3385,7 @@
                 <a href="${escapeHtml(atomscanUrl)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:5px 12px;font-size:12px;">View on ATOMScan ↗</a>
               </div>
             `);
-            showToast('PHOTON minted and confirmed on AtomOne!');
+            showToast('PHOTON minted and confirmed on AtomOne!', 'success');
             await Promise.all([refreshConnectedWalletBalances(), fetchPhotonTelemetry()]);
           } else {
             setPhotonTxStatus('success', `
