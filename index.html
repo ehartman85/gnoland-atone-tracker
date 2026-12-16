@@ -1947,10 +1947,34 @@
       };
 
       const FALLBACK_GNO_BLOGS = [
-        { id: 'gno-v170', eco: 'gno', slug: 'gnoland-v1-7-0', title: 'Gno.land Mainnet Upgraded to v1.7.0', date: 'Oct 30, 2026', excerpt: 'Rolling mainnet upgrade introducing GnoVM speedups, refined storage accounting, and smoother developer ergonomics.', url: 'https://gno.land/r/gnoland/blog' },
-        { id: 'gno-onyx', eco: 'gno', slug: 'onyx-testnet-is-open', title: 'Onyx Testnet Is Open for Builders', date: 'Sep 29, 2026', excerpt: 'The Onyx public testnet is live for deploying realms, testing pure packages, and preparing mainnet launches.', url: 'https://gno.land/r/gnoland/blog' },
-        { id: 'gno-mainnet', eco: 'gno', slug: 'gnoland-mainnet-is-here', title: 'The Beginning of a Decentralized Future: Gno.land Mainnet is Here', date: 'Sep 16, 2026', excerpt: 'Gno.land launches gnoland-1 mainnet—bringing transparent, auditable Go-based smart contracts and on-chain realms to everyone.', url: 'https://gno.land/r/gnoland/blog' },
-        { id: 'gno-beta', eco: 'gno', slug: 'beta-mainnet-is-live', title: 'Gno.land Beta Mainnet is Live', date: 'Mar 25, 2026', excerpt: 'Beta Mainnet launches with GovDAO governance, initial validators, and core realms live for community testing.', url: 'https://gno.land/r/gnoland/blog' },
+        {
+          id: 'gno-v170', eco: 'gno', slug: 'gnoland-v1-7-0', renderPath: 'p/gnoland-v1-7-0',
+          title: 'Gno.land Mainnet Upgraded to v1.7.0', date: 'Oct 30, 2026',
+          excerpt: 'Rolling mainnet upgrade introducing GnoVM speedups, refined storage accounting, and smoother developer ergonomics.',
+          fullContent: 'Gno.land Mainnet has upgraded to v1.7.0, delivering faster GnoVM execution, refined storage deposit accounting, and smoother tooling for realm builders across gnoland-1.\n\nClick "Open on gno.land ↗" below to view the complete on-chain announcement and discussion thread.',
+          url: 'https://gno.land/r/gnoland/blog',
+        },
+        {
+          id: 'gno-onyx', eco: 'gno', slug: 'onyx-testnet-is-open', renderPath: 'p/onyx-testnet-is-open',
+          title: 'Onyx Testnet Is Open for Builders', date: 'Sep 29, 2026',
+          excerpt: 'The Onyx public testnet is live for deploying realms, testing pure packages, and preparing mainnet launches.',
+          fullContent: 'The Onyx public testnet (onyx-1) is open for developers to deploy realms, test pure packages, and rehearse upgrades before shipping to gnoland-1 mainnet.\n\nClick "Open on gno.land ↗" below to read the full testnet guide on-chain.',
+          url: 'https://gno.land/r/gnoland/blog',
+        },
+        {
+          id: 'gno-mainnet', eco: 'gno', slug: 'gnoland-mainnet-is-here', renderPath: 'p/gnoland-mainnet-is-here',
+          title: 'The Beginning of a Decentralized Future: Gno.land Mainnet is Here', date: 'Sep 16, 2026',
+          excerpt: 'Gno.land launches gnoland-1 mainnet—bringing transparent, auditable Go-based smart contracts and on-chain realms to everyone.',
+          fullContent: 'Gno.land mainnet (gnoland-1) is live, introducing deterministic Go-based smart contracts (Gno), transparent on-chain realms, and GovDAO community governance.\n\nClick "Open on gno.land ↗" below to read the full genesis announcement directly on gno.land.',
+          url: 'https://gno.land/r/gnoland/blog',
+        },
+        {
+          id: 'gno-beta', eco: 'gno', slug: 'beta-mainnet-is-live', renderPath: 'p/beta-mainnet-is-live',
+          title: 'Gno.land Beta Mainnet is Live', date: 'Mar 25, 2026',
+          excerpt: 'Beta Mainnet launches with GovDAO governance, initial validators, and core realms live for community testing.',
+          fullContent: 'Gno.land Beta Mainnet launched with GovDAO governance, the initial validator set, and core standard realms live for community testing and ecosystem onboarding.\n\nClick "Open on gno.land ↗" below to read the full post on-chain.',
+          url: 'https://gno.land/r/gnoland/blog',
+        },
       ];
 
       const FALLBACK_ATONE_BLOGS = [
@@ -2447,11 +2471,14 @@
 
       async function gnoAbciQuery(path, dataStr = '', netOverride = 'mainnet') {
         const hexData = dataStr ? strToHex(dataStr) : '0x';
-        const q = `/abci_query?path="${encodeURIComponent(path)}"&data=${hexData}`;
+        const q = `/abci_query?path="${path}"&data=${hexData}`;
         const { data, base } = await fetchWithFailover(getGnoRpcList(netOverride), q);
         const resp = data?.result?.response;
-        if (!resp || resp.Error) throw new Error(resp?.Log || 'ABCI query error');
-        const raw = resp.Data || resp.Value || '';
+        const baseResp = resp?.ResponseBase || resp;
+        if (!resp || baseResp?.Error) {
+          throw new Error(baseResp?.Log || resp?.Log || 'ABCI query error');
+        }
+        const raw = baseResp?.Data || resp?.Data || resp?.Value || '';
         return { text: raw ? b64ToUtf8(raw) : '', rpc: base };
       }
 
@@ -3904,20 +3931,27 @@
          ----------------------------------------------------------------------- */
       function parseGnoBlogMarkdown(md) {
         const posts = [];
-        const regex = /\[([^\]]+)\]\(\/r\/gnoland\/blog:p\/([^)\s]+)\)/g;
+        const regex = /\[([^\]]+)\]\(\/r\/gnoland\/blog:(p\/[^)\s]+)\)/g;
         const seen = new Set();
         let m;
         while ((m = regex.exec(md)) !== null) {
-          const title = m[1].trim();
-          const slug = m[2].trim();
-          if (seen.has(slug)) continue;
+          const rawTitle = m[1].trim();
+          const renderPath = m[2].trim();
+          const slug = renderPath.replace(/^p\//, '');
+          if (!rawTitle || rawTitle.startsWith('![') || seen.has(slug)) continue;
           seen.add(slug);
-          const snippet = md.slice(m.index, m.index + 200);
+          const title = rawTitle.replace(/^\*\*|\*\*$/g, '').trim();
+          const snippet = md.slice(m.index, m.index + 240);
           const dm = snippet.match(/(\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4})/i);
           posts.push({
-            id: `gno-${slug}`, eco: 'gno', slug, title, date: dm ? dm[1] : 'On-Chain Post',
+            id: `gno-${slug}`,
+            eco: 'gno',
+            slug,
+            renderPath,
+            title,
+            date: dm ? dm[1] : 'On-Chain Post',
             excerpt: 'Published directly on the Gno.land blockchain inside r/gnoland/blog. Click Read Article to stream the full text from chain.',
-            url: `https://gno.land/r/gnoland/blog:p/${slug}`,
+            url: `https://gno.land/r/gnoland/blog:${renderPath}`,
           });
         }
         return posts;
@@ -3965,11 +3999,38 @@
         body.innerHTML = `<div class="empty-state">Streaming article directly from gno.land/r/gnoland/blog…</div>`;
         openModal('readerModal');
 
-        try {
-          const { text } = await gnoAbciQuery('vm/qrender', `gno.land/r/gnoland/blog:p/${post.slug}`);
-          body.innerHTML = markdownToHtml(text);
-        } catch (err) {
-          body.innerHTML = `<p>${escapeHtml(post.excerpt)}</p><p class="meta-text" style="margin-top:12px;">Live RPC fetch unavailable (${escapeHtml(err.message)}). Click <strong>Open on gno.land ↗</strong> below.</p>`;
+        const candidates = [
+          post.renderPath ? `gno.land/r/gnoland/blog:${post.renderPath}` : null,
+          post.slug ? `gno.land/r/gnoland/blog:p/${post.slug}` : null,
+          post.slug ? `gno.land/r/gnoland/blog:${post.slug}` : null,
+        ].filter(Boolean);
+
+        let rendered = '';
+        let lastErr = null;
+        for (const queryData of candidates) {
+          try {
+            const { text } = await gnoAbciQuery('vm/qrender', queryData);
+            const cleaned = (text || '').trim();
+            if (cleaned && !/^404\b/i.test(cleaned) && !/^not found$/i.test(cleaned)) {
+              rendered = cleaned;
+              break;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        if (rendered) {
+          body.innerHTML = markdownToHtml(rendered);
+        } else {
+          const fallbackText = post.fullContent || post.excerpt || 'This article is hosted on-chain at gno.land/r/gnoland/blog.';
+          body.innerHTML = `
+            ${markdownToHtml(fallbackText)}
+            <p class="meta-text" style="margin-top:14px;">
+              ${lastErr ? `Live RPC query returned an error (${escapeHtml(lastErr.message)}).` : 'Full on-chain article text was not returned for this path.'}
+              Use <strong>Open on gno.land ↗</strong> below to view the full post directly.
+            </p>
+          `;
         }
       }
 
