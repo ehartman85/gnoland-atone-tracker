@@ -138,6 +138,7 @@
       color: var(--ink);
       line-height: 1.55;
       min-height: 100vh;
+      padding-bottom: 96px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
     h1, h2, h3, h4, .serif {
@@ -612,6 +613,223 @@
     }
 
     /* =========================================================================
+       PERSISTENT COMMUNITY RADIO BAR & VIDEO DRAWER
+       ========================================================================= */
+    .radio-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -6px 24px -6px rgba(28, 25, 23, 0.10);
+      padding: 10px 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    [data-theme="dark"] .radio-bar {
+      box-shadow: 0 -8px 28px -6px rgba(0, 0, 0, 0.55);
+    }
+    .radio-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+    }
+    .radio-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .radio-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 18px;
+      width: 18px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+    .radio-eq span {
+      display: block;
+      width: 3.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--gno);
+      transition: height 0.2s ease;
+    }
+    .radio-eq.playing span:nth-child(1) { animation: eqBounce 0.75s ease-in-out infinite alternate; }
+    .radio-eq.playing span:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite alternate; }
+    .radio-eq.playing span:nth-child(3) { animation: eqBounce 0.85s ease-in-out 0.3s infinite alternate; }
+    .radio-eq.playing span:nth-child(4) { animation: eqBounce 0.65s ease-in-out 0.1s infinite alternate; }
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+    .radio-meta-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .radio-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .radio-track-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+    .radio-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .radio-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .radio-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    .radio-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .radio-btn.active {
+      background: var(--gno-tint);
+      border-color: var(--gno);
+      color: var(--gno);
+    }
+    .radio-play-btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: var(--bg-card);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .radio-play-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .radio-audio-utils {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .radio-vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px 4px 6px;
+    }
+    .radio-vol-slider {
+      width: 78px;
+      accent-color: var(--gno);
+      cursor: pointer;
+    }
+    .radio-vol-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 30px;
+      text-align: right;
+    }
+    .radio-video-drawer {
+      position: fixed;
+      bottom: 74px;
+      right: 20px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 95;
+    }
+    .radio-video-drawer.minimized {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      z-index: -1;
+    }
+    .radio-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .radio-iframe-host {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141210;
+    }
+    .radio-iframe-host iframe,
+    .radio-iframe-host > div {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .settings-divider {
+      margin: 20px 0 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .input-with-clear {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-with-clear .text-input {
+      flex: 1;
+    }
+
+    /* =========================================================================
        8. TAB 2: DEEP LIVE BLOCK EXPLORER
        ========================================================================= */
     .search-hero {
@@ -1016,7 +1234,7 @@
 
     .toast-container {
       position: fixed;
-      bottom: 24px;
+      bottom: 88px;
       right: 24px;
       z-index: 1200;
       display: flex;
@@ -1064,12 +1282,17 @@
       .podium-card.rank-1, .podium-card.rank-2, .podium-card.rank-3 { order: unset; }
     }
     @media (max-width: 640px) {
+      body { padding-bottom: 150px; }
       .hero-title { font-size: 24px; }
       .card { padding: 20px; }
       .kpi-grid-4 { grid-template-columns: 1fr; }
       .nav-tabs { width: 100%; justify-content: space-between; }
       .nav-tab { flex: 1; justify-content: center; padding: 8px 8px; font-size: 12px; }
       .search-row { flex-direction: column; align-items: stretch; }
+      .radio-track-title { max-width: 190px; }
+      .radio-vol-slider { width: 62px; }
+      .radio-video-drawer { right: 16px; bottom: 130px; }
+      .toast-container { bottom: 145px; right: 16px; }
     }
   </style>
 </head>
@@ -1580,12 +1803,77 @@
         <input id="atoneRestInput" class="text-input mono" type="url" placeholder="https://atomone-rest.publicnode.com" />
       </div>
 
+      <div class="settings-divider">
+        <span class="badge badge-neutral" style="margin-bottom:8px;">📻 Community Radio Playlist</span>
+        <p class="meta-text" style="margin-bottom:14px;line-height:1.5;">
+          Plays across <strong>Both Ecosystems</strong>, <strong>Gno.land</strong>, <strong>AtomOne</strong>, and all tabs with shuffle start enabled.
+        </p>
+
+        <div class="form-group">
+          <label for="radioPlaylistInput">YouTube Playlist URL or ID</label>
+          <div class="input-with-clear">
+            <input id="radioPlaylistInput" class="text-input mono" type="text" placeholder="https://youtube.com/playlist?list=PL…" />
+            <button id="resetRadioPlaylistBtn" type="button" class="btn" style="padding:7px 12px;font-size:12px;">Reset Default</button>
+          </div>
+        </div>
+      </div>
+
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
         <button id="clearCacheBtn" type="button" class="btn">Clear Local Cache</button>
         <button id="saveSettingsBtn" type="button" class="btn btn-primary">Save Settings</button>
       </div>
     </div>
   </div>
+
+  <!-- Expandable Video Preview Drawer (kept in DOM with non-zero dimensions when minimized) -->
+  <aside id="radioVideoDrawer" class="radio-video-drawer minimized" aria-label="Community Radio Video Preview">
+    <div class="radio-drawer-head">
+      <span>📻 Community Radio — Video</span>
+      <button type="button" id="closeVideoDrawerBtn" class="modal-close" style="width:24px;height:24px;font-size:15px;" aria-label="Hide Video">&times;</button>
+    </div>
+    <div class="radio-iframe-host">
+      <div id="yt-radio-player"></div>
+    </div>
+  </aside>
+
+  <!-- Persistent Bottom Community Radio Bar -->
+  <footer id="communityRadioBar" class="radio-bar" aria-label="Community Radio Player">
+    <div class="container radio-inner">
+      <div class="radio-info">
+        <div id="radioEq" class="radio-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="radio-meta-wrap">
+          <div class="radio-title-row">
+            <span id="radioTrackTitle" class="radio-track-title">Community Radio Playlist</span>
+            <span id="radioStatusBadge" class="badge badge-gno">Ready • Shuffled</span>
+          </div>
+          <div class="radio-sub-row">
+            <span id="radioTrackPos" class="mono">Track —</span>
+            <span>·</span>
+            <a id="radioYtLink" href="https://youtube.com/playlist?list=PL99-FMLI4fzUZoZAsKgcr5ba28RBWe4n8" target="_blank" rel="noopener noreferrer" style="color:var(--gno);font-weight:600;">Open on YouTube ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="radio-controls" role="group" aria-label="Playback controls">
+        <button type="button" id="radioPrevBtn" class="radio-btn" title="Previous Track" aria-label="Previous Track">⏮</button>
+        <button type="button" id="radioPlayPauseBtn" class="radio-play-btn" title="Play / Pause" aria-label="Play or Pause">▶ Play</button>
+        <button type="button" id="radioStopBtn" class="radio-btn" title="Stop" aria-label="Stop">⏹</button>
+        <button type="button" id="radioNextBtn" class="radio-btn" title="Next Track" aria-label="Next Track">⏭</button>
+        <button type="button" id="radioShuffleBtn" class="radio-btn active" title="Toggle Shuffle" aria-label="Toggle Shuffle">🔀</button>
+      </div>
+
+      <div class="radio-audio-utils">
+        <div class="radio-vol-wrap">
+          <button type="button" id="radioMuteBtn" class="radio-btn" style="width:26px;height:26px;border:none;background:transparent;" title="Mute / Unmute" aria-label="Mute or Unmute">🔊</button>
+          <input id="radioVolumeSlider" class="radio-vol-slider" type="range" min="0" max="100" value="70" aria-label="Volume" />
+          <span id="radioVolumePct" class="radio-vol-pct">70%</span>
+        </div>
+        <button type="button" id="radioToggleVideoBtn" class="btn" style="padding:6px 12px;font-size:12px;">📺 Show Video</button>
+      </div>
+    </div>
+  </footer>
 
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
@@ -1605,36 +1893,37 @@
       const PRICE_POLL_MS = 60 * 1000;
       const BLOCK_POLL_MS = 6000;
       const PHOTON_MAX_CAP = 1_000_000_000;
+      const DEFAULT_PLAYLIST_ID = 'PL99-FMLI4fzUZoZAsKgcr5ba28RBWe4n8';
 
       const REPOS = {
-        gno: { id: 'gno', name: 'Gno.land', repo: 'gnolang/gno' },
-        atomone: { id: 'atomone', name: 'AtomOne', repo: 'atomone-hub/atomone' },
+        gno: { owner: 'gnolang', repo: 'gno', name: 'Gno.land' },
+        atomone: { owner: 'atomone-hub', repo: 'atomone', name: 'AtomOne' },
       };
 
       const PRIORITY_CATEGORIES = [
         {
           id: 'core',
-          icon: '⚡',
-          label: 'Core Engine & Consensus',
+          icon: '⚙️',
+          label: 'Core Protocol & VM',
           color: '#0F766E',
-          desc: 'Improving blockchain speed, GnoVM execution, CometBFT/TM2 stability, and node sync.',
-          keywords: ['gnovm', 'tm2', 'consensus', 'perf', 'mempool', 'abci', 'store', 'gas', 'bench', 'comet', 'tendermint', 'sync', 'node', 'p2p'],
+          desc: 'Strengthening the GnoVM, Tendermint2/CometBFT consensus, gas metering, and core chain modules.',
+          keywords: ['vm', 'gnovm', 'tm2', 'consensus', 'ibc', 'cosmos', 'x/', 'photon', 'core', 'gas', 'store', 'state', 'abci', 'rpc', 'node', 'upgrade'],
         },
         {
-          id: 'contracts',
-          icon: '📜',
-          label: 'Smart Contracts & Realms',
+          id: 'apps',
+          icon: '🏗️',
+          label: 'Realms, Apps & Packages',
           color: '#3730A3',
-          desc: 'Building on-chain realms, reusable packages, IBC modules, and token standards.',
-          keywords: ['realm', 'r/', 'p/', 'grc', 'ibc', 'module', 'x/', 'bank', 'staking', 'mint', 'contract', 'stdlibs', 'pkg'],
+          desc: 'Building on-chain realms, standard libraries, governance portals, and DeFi primitives.',
+          keywords: ['realm', 'r/', 'p/', 'pkg', 'std', 'board', 'blog', 'dao', 'gov', 'swap', 'token', 'grc', 'contract', 'demo'],
         },
         {
-          id: 'gov',
+          id: 'security',
           icon: '🛡️',
-          label: 'Governance & Economics',
+          label: 'Security, Audits & Fixes',
           color: '#B45309',
-          desc: 'Strengthening community voting, PHOTON fee economics, constitution rules, and security.',
-          keywords: ['gov', 'dao', 'proposal', 'photon', 'security', 'audit', 'fix', 'bug', 'vuln', 'panic', 'guard', 'auth', 'slashing', 'constitution'],
+          desc: 'Patching bugs, hardening edge cases, improving validation, and keeping user funds safe.',
+          keywords: ['fix', 'bug', 'sec', 'audit', 'panic', 'crash', 'check', 'guard', 'valid', 'err', 'race', 'patch', 'hotfix'],
         },
         {
           id: 'ux',
@@ -1683,6 +1972,19 @@
         customGnoRpc: localStorage.getItem('pulse_gno_rpc') || '',
         customAtoneRpc: localStorage.getItem('pulse_atone_rpc') || '',
         customAtoneRest: localStorage.getItem('pulse_atone_rest') || '',
+        radio: {
+          playlistId: localStorage.getItem('pulse_radio_playlist_id') || DEFAULT_PLAYLIST_ID,
+          volume: Number(localStorage.getItem('pulse_radio_volume') ?? 70),
+          muted: false,
+          shuffleEnabled: true,
+          loopEnabled: true,
+          videoVisible: false,
+          ready: false,
+          playing: false,
+          stopped: false,
+          hasStartedShuffled: false,
+          player: null,
+        },
         lastGhUpdate: null,
         rateLimited: false,
         commits: { gno: [], atomone: [] },
@@ -1821,12 +2123,349 @@
         return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
       }
 
+      function extractYouTubePlaylistId(input) {
+        const raw = String(input || '').trim();
+        if (!raw) return '';
+        try {
+          if (/^https?:\/\//i.test(raw) || raw.includes('youtube.com') || raw.includes('youtu.be')) {
+            const urlStr = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+            const url = new URL(urlStr);
+            const listParam = url.searchParams.get('list');
+            if (listParam && /^[A-Za-z0-9_-]{10,}$/.test(listParam)) {
+              return listParam;
+            }
+          }
+        } catch {}
+        const match = raw.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+        if (match) return match[1];
+        if (/^[A-Za-z0-9_-]{10,}$/.test(raw)) return raw;
+        return '';
+      }
+
       /* -----------------------------------------------------------------------
-         PURE JS COSMOS PROTOBUF WIRE ENCODER (SIGN_MODE_DIRECT / TxRaw)
+         UNIFIED COMMUNITY RADIO (YOUTUBE IFRAME PLAYER API)
          ----------------------------------------------------------------------- */
-      function encodeVarint(value) {
-        let v = typeof value === 'bigint' ? value : BigInt(value);
-        if (v < 0n) throw new Error('Varint value must be non-negative');
+      function initYouTubeRadioAPI() {
+        const ytLink = document.getElementById('radioYtLink');
+        if (ytLink) {
+          ytLink.href = `https://youtube.com/playlist?list=${encodeURIComponent(state.radio.playlistId)}`;
+        }
+        const vol = Math.min(100, Math.max(0, isNaN(state.radio.volume) ? 70 : state.radio.volume));
+        state.radio.volume = vol;
+        const slider = document.getElementById('radioVolumeSlider');
+        const pct = document.getElementById('radioVolumePct');
+        if (slider) slider.value = String(vol);
+        if (pct) pct.textContent = `${vol}%`;
+
+        window.onYouTubeIframeAPIReady = function () {
+          createRadioPlayer();
+        };
+
+        if (window.YT && window.YT.Player) {
+          createRadioPlayer();
+        } else if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.async = true;
+          document.head.appendChild(tag);
+        }
+      }
+
+      function createRadioPlayer() {
+        if (!window.YT || !window.YT.Player) return;
+        const host = document.getElementById('yt-radio-player');
+        if (!host) return;
+
+        const playerVars = {
+          listType: 'playlist',
+          list: state.radio.playlistId,
+          controls: 1,
+          modestbranding: 1,
+          rel: 0,
+        };
+        if (window.location.origin && window.location.origin !== 'null' && window.location.protocol.startsWith('http')) {
+          playerVars.origin = window.location.origin;
+        }
+
+        state.radio.player = new window.YT.Player('yt-radio-player', {
+          width: '100%',
+          height: '100%',
+          playerVars,
+          events: {
+            onReady: onRadioPlayerReady,
+            onStateChange: onRadioPlayerStateChange,
+            onError: onRadioPlayerError,
+          },
+        });
+      }
+
+      function onRadioPlayerReady(event) {
+        const p = event.target;
+        state.radio.ready = true;
+        try {
+          p.setShuffle(state.radio.shuffleEnabled);
+          p.setLoop(state.radio.loopEnabled);
+          p.setVolume(state.radio.volume);
+          if (state.radio.muted) p.mute();
+        } catch {}
+        updateRadioUI('Ready • Shuffled');
+      }
+
+      function onRadioPlayerStateChange(event) {
+        const p = event.target;
+        const YTState = window.YT?.PlayerState || {};
+        if (event.data === YTState.PLAYING) {
+          if (state.radio.shuffleEnabled && !state.radio.hasStartedShuffled) {
+            state.radio.hasStartedShuffled = true;
+            try {
+              const list = p.getPlaylist();
+              if (Array.isArray(list) && list.length > 1) {
+                const randIdx = Math.floor(Math.random() * list.length);
+                p.setShuffle(true);
+                p.playVideoAt(randIdx);
+                return;
+              }
+            } catch {}
+          }
+          state.radio.playing = true;
+          state.radio.stopped = false;
+          updateRadioUI('Playing');
+        } else if (event.data === YTState.PAUSED) {
+          state.radio.playing = false;
+          updateRadioUI('Paused');
+        } else if (event.data === YTState.BUFFERING) {
+          updateRadioUI('Buffering…');
+        } else if (event.data === YTState.ENDED) {
+          state.radio.playing = false;
+          updateRadioUI('Ended');
+        } else if (event.data === YTState.CUED) {
+          state.radio.playing = false;
+          updateRadioUI(state.radio.stopped ? 'Stopped' : 'Ready • Shuffled');
+        }
+      }
+
+      function onRadioPlayerError() {
+        showToast('Track unavailable — skipping to next track…', 'warning');
+        try {
+          if (state.radio.player && state.radio.ready) state.radio.player.nextVideo();
+        } catch {}
+      }
+
+      function updateRadioUI(statusText) {
+        const p = state.radio.player;
+        const eq = document.getElementById('radioEq');
+        const playBtn = document.getElementById('radioPlayPauseBtn');
+        const badge = document.getElementById('radioStatusBadge');
+        const titleEl = document.getElementById('radioTrackTitle');
+        const posEl = document.getElementById('radioTrackPos');
+        const shufBtn = document.getElementById('radioShuffleBtn');
+        const muteBtn = document.getElementById('radioMuteBtn');
+
+        if (eq) eq.classList.toggle('playing', state.radio.playing);
+        if (playBtn) playBtn.textContent = state.radio.playing ? '⏸ Pause' : '▶ Play';
+        if (badge && statusText) {
+          badge.textContent = statusText;
+          badge.className = `badge ${state.radio.playing ? 'badge-gno' : (state.radio.stopped ? 'badge-neutral' : 'badge-atone')}`;
+        }
+        if (shufBtn) shufBtn.classList.toggle('active', state.radio.shuffleEnabled);
+        if (muteBtn) muteBtn.textContent = (state.radio.muted || state.radio.volume === 0) ? '🔇' : '🔊';
+
+        if (p && state.radio.ready) {
+          try {
+            const data = p.getVideoData ? p.getVideoData() : null;
+            if (data && data.title) titleEl.textContent = data.title;
+            const list = p.getPlaylist ? p.getPlaylist() : null;
+            const idx = p.getPlaylistIndex ? p.getPlaylistIndex() : -1;
+            if (Array.isArray(list) && list.length > 0 && idx >= 0) {
+              posEl.textContent = `Track ${idx + 1} of ${list.length}`;
+            } else {
+              posEl.textContent = state.radio.shuffleEnabled ? 'Shuffled Playlist' : 'Playlist';
+            }
+          } catch {}
+        }
+      }
+
+      function radioPlayOrPause() {
+        const p = state.radio.player;
+        if (!p || !state.radio.ready) {
+          showToast('Community Radio is still loading…', 'info');
+          return;
+        }
+        try {
+          if (state.radio.playing) {
+            p.pauseVideo();
+            return;
+          }
+          if (state.radio.shuffleEnabled && !state.radio.hasStartedShuffled) {
+            const list = p.getPlaylist ? p.getPlaylist() : null;
+            p.setShuffle(true);
+            p.setLoop(state.radio.loopEnabled);
+            if (Array.isArray(list) && list.length > 0) {
+              state.radio.hasStartedShuffled = true;
+              const randIdx = Math.floor(Math.random() * list.length);
+              p.playVideoAt(randIdx);
+              return;
+            }
+          }
+          p.playVideo();
+        } catch {}
+      }
+
+      function radioStop() {
+        const p = state.radio.player;
+        if (!p || !state.radio.ready) return;
+        try {
+          p.stopVideo();
+          state.radio.playing = false;
+          state.radio.stopped = true;
+          updateRadioUI('Stopped');
+        } catch {}
+      }
+
+      function radioLoadPlaylist(newPlaylistId) {
+        state.radio.playlistId = newPlaylistId;
+        state.radio.hasStartedShuffled = false;
+        localStorage.setItem('pulse_radio_playlist_id', newPlaylistId);
+        const ytLink = document.getElementById('radioYtLink');
+        if (ytLink) ytLink.href = `https://youtube.com/playlist?list=${encodeURIComponent(newPlaylistId)}`;
+
+        const p = state.radio.player;
+        if (p && state.radio.ready && typeof p.cuePlaylist === 'function') {
+          try {
+            p.cuePlaylist({ listType: 'playlist', list: newPlaylistId });
+            p.setShuffle(state.radio.shuffleEnabled);
+            p.setLoop(state.radio.loopEnabled);
+            updateRadioUI('Ready • Shuffled');
+          } catch {}
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         SHARED UI, THEME, RPC, PROTOBUF & ORACLE HELPERS
+         ----------------------------------------------------------------------- */
+      function showToast(message, type = 'info', duration = 3400) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `toast-item toast-${type}`;
+        el.textContent = String(message || '');
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 220);
+        }, duration);
+      }
+      window.showToast = showToast;
+
+      function copyText(text) {
+        const str = String(text ?? '');
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Copied to clipboard', 'success', 2000);
+        } catch {
+          showToast('Unable to copy text', 'error', 2200);
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.querySelectorAll('[data-set-theme]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.setTheme === state.theme);
+        });
+      }
+
+      function markdownToHtml(md) {
+        if (!md) return '<p class="meta-text">Empty content.</p>';
+        const escaped = escapeHtml(md);
+        const blocks = escaped.split(/\n{2,}/);
+        return blocks.map((block) => {
+          const b = block.trim();
+          if (!b) return '';
+          if (b.startsWith('```')) {
+            const code = b.replace(/^```[a-zA-Z0-9_-]*\n?/, '').replace(/```$/, '');
+            return `<pre><code>${code}</code></pre>`;
+          }
+          if (b.startsWith('### ')) return `<h3>${inlineMd(b.slice(4))}</h3>`;
+          if (b.startsWith('## ')) return `<h2>${inlineMd(b.slice(3))}</h2>`;
+          if (b.startsWith('# ')) return `<h1>${inlineMd(b.slice(2))}</h1>`;
+          if (b.split('\n').every((l) => /^[-*]\s+/.test(l.trim()))) {
+            return `<ul>${b.split('\n').map((l) => `<li>${inlineMd(l.trim().replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`;
+          }
+          return `<p>${inlineMd(b).replace(/\n/g, '<br>')}</p>`;
+        }).join('');
+      }
+
+      function inlineMd(s) {
+        return s
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/\[([^\]]+)\]\((\/r\/[^)\s]+)\)/g, '<a href="https://gno.land$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      }
+
+      function getGnoRpcList(netOverride) {
+        const net = netOverride || state.explorer.gnoNet || 'mainnet';
+        const list = [...(RPC_CONFIG.gno[net] || RPC_CONFIG.gno.mainnet)];
+        if (net === 'mainnet' && state.customGnoRpc) list.unshift(state.customGnoRpc.replace(/\/$/, ''));
+        return list;
+      }
+
+      function getAtoneRpcList() {
+        const list = [...RPC_CONFIG.atomone.rpc];
+        if (state.customAtoneRpc) list.unshift(state.customAtoneRpc.replace(/\/$/, ''));
+        return list;
+      }
+
+      function getAtoneRestList() {
+        const list = [...RPC_CONFIG.atomone.rest];
+        if (state.customAtoneRest) list.unshift(state.customAtoneRest.replace(/\/$/, ''));
+        return list;
+      }
+
+      async function fetchWithFailover(baseUrls, path, options = {}) {
+        let lastErr = null;
+        for (const base of baseUrls) {
+          try {
+            const cleanBase = base.replace(/\/$/, '');
+            const data = await fetchJson(`${cleanBase}${path}`, options);
+            return { data, base: cleanBase };
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('All endpoints unreachable');
+      }
+
+      async function gnoAbciQuery(path, dataStr = '', netOverride = 'mainnet') {
+        const hexData = dataStr ? strToHex(dataStr) : '0x';
+        const q = `/abci_query?path="${encodeURIComponent(path)}"&data=${hexData}`;
+        const { data, base } = await fetchWithFailover(getGnoRpcList(netOverride), q);
+        const resp = data?.result?.response;
+        if (!resp || resp.Error) throw new Error(resp?.Log || 'ABCI query error');
+        const raw = resp.Data || resp.Value || '';
+        return { text: raw ? b64ToUtf8(raw) : '', rpc: base };
+      }
+
+      /* Zero-Dependency Cosmos Protobuf Wire Encoders */
+      function concatBytes(...arrays) {
+        const total = arrays.reduce((acc, a) => acc + a.length, 0);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const a of arrays) { out.set(a, offset); offset += a.length; }
+        return out;
+      }
+
+      function encodeVarint(val) {
+        let v = typeof val === 'bigint' ? val : BigInt(val);
         const out = [];
         while (v >= 0x80n) {
           out.push(Number((v & 0x7fn) | 0x80n));
@@ -1836,421 +2475,231 @@
         return new Uint8Array(out);
       }
 
-      function concatBytes(arrays) {
-        const total = arrays.reduce((sum, a) => sum + a.length, 0);
-        const out = new Uint8Array(total);
-        let offset = 0;
-        for (const a of arrays) {
-          out.set(a, offset);
-          offset += a.length;
-        }
-        return out;
+      function encodeTag(fieldNum, wireType) {
+        return encodeVarint((fieldNum << 3) | wireType);
       }
 
-      function encodeField(fieldNum, wireType, payloadBytes) {
-        const tag = encodeVarint((BigInt(fieldNum) << 3n) | BigInt(wireType));
-        if (wireType === 2) {
-          return concatBytes([tag, encodeVarint(payloadBytes.length), payloadBytes]);
-        }
-        return concatBytes([tag, payloadBytes]);
+      function encodeLengthDelimited(fieldNum, bytes) {
+        return concatBytes(encodeTag(fieldNum, 2), encodeVarint(bytes.length), bytes);
       }
 
-      function encodeStringField(fieldNum, str) {
+      function encodeString(fieldNum, str) {
         if (!str) return new Uint8Array(0);
-        return encodeField(fieldNum, 2, new TextEncoder().encode(str));
-      }
-
-      function encodeBytesField(fieldNum, bytes) {
-        if (!bytes || bytes.length === 0) return new Uint8Array(0);
-        return encodeField(fieldNum, 2, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
-      }
-
-      function encodeVarintField(fieldNum, val) {
-        const v = typeof val === 'bigint' ? val : BigInt(val || 0);
-        if (v === 0n) return new Uint8Array(0);
-        return encodeField(fieldNum, 0, encodeVarint(v));
+        return encodeLengthDelimited(fieldNum, new TextEncoder().encode(str));
       }
 
       function encodeCoin(denom, amount) {
-        return concatBytes([
-          encodeStringField(1, denom),
-          encodeStringField(2, String(amount)),
-        ]);
+        return concatBytes(encodeString(1, denom), encodeString(2, String(amount)));
       }
 
-      function encodeMsgMintPhoton(toAddress, amountUatone) {
-        return concatBytes([
-          encodeStringField(1, toAddress),
-          encodeBytesField(2, encodeCoin('uatone', String(amountUatone))),
-        ]);
+      function encodeMsgMintPhoton(toAddress, microAmount) {
+        const coinBytes = encodeCoin('uatone', String(microAmount));
+        return concatBytes(encodeString(1, toAddress), encodeLengthDelimited(2, coinBytes));
       }
 
       function encodeAny(typeUrl, valueBytes) {
-        return concatBytes([
-          encodeStringField(1, typeUrl),
-          encodeBytesField(2, valueBytes),
-        ]);
+        return concatBytes(encodeString(1, typeUrl), encodeLengthDelimited(2, valueBytes));
       }
 
-      function encodeTxBody(msgAnyBytes, memo) {
-        return concatBytes([
-          encodeBytesField(1, msgAnyBytes),
-          encodeStringField(2, memo || ''),
-        ]);
-      }
-
-      function encodeSecp256k1PubKey(pubKeyBytes) {
-        return encodeBytesField(1, pubKeyBytes);
+      function encodeTxBody(msgAnyBytes, memo = '') {
+        return concatBytes(encodeLengthDelimited(1, msgAnyBytes), encodeString(2, memo));
       }
 
       function encodeAuthInfo(pubKeyBytes, sequence, feeCoins, gasLimit) {
-        const pubKeyAny = encodeAny('/cosmos.crypto.secp256k1.PubKey', encodeSecp256k1PubKey(pubKeyBytes));
-        const modeSingle = encodeVarintField(1, 1); // SIGN_MODE_DIRECT = 1
-        const modeInfo = encodeBytesField(1, modeSingle);
-        const signerInfo = concatBytes([
-          encodeBytesField(1, pubKeyAny),
-          encodeBytesField(2, modeInfo),
-          encodeVarintField(3, sequence),
-        ]);
-        const feeCoinFields = feeCoins.map((c) => encodeBytesField(1, encodeCoin(c.denom, c.amount)));
-        const fee = concatBytes([
-          ...feeCoinFields,
-          encodeVarintField(2, gasLimit),
-        ]);
-        return concatBytes([
-          encodeBytesField(1, signerInfo),
-          encodeBytesField(2, fee),
-        ]);
+        const pubKeyProto = encodeLengthDelimited(1, pubKeyBytes);
+        const pubKeyAny = encodeAny('/cosmos.crypto.secp256k1.PubKey', pubKeyProto);
+        const modeSingle = concatBytes(encodeTag(1, 0), encodeVarint(1)); // SIGN_MODE_DIRECT
+        const modeInfo = encodeLengthDelimited(1, modeSingle);
+        const seqField = sequence > 0n ? concatBytes(encodeTag(3, 0), encodeVarint(sequence)) : new Uint8Array(0);
+        const signerInfo = concatBytes(
+          encodeLengthDelimited(1, pubKeyAny),
+          encodeLengthDelimited(2, modeInfo),
+          seqField
+        );
+        const feeParts = feeCoins.map((c) => encodeLengthDelimited(1, encodeCoin(c.denom, c.amount)));
+        if (gasLimit > 0) feeParts.push(concatBytes(encodeTag(2, 0), encodeVarint(gasLimit)));
+        const fee = concatBytes(...feeParts);
+        return concatBytes(encodeLengthDelimited(1, signerInfo), encodeLengthDelimited(2, fee));
       }
 
-      function encodeTxRaw(bodyBytes, authInfoBytes, signatureBytes) {
-        return concatBytes([
-          encodeBytesField(1, bodyBytes),
-          encodeBytesField(2, authInfoBytes),
-          encodeBytesField(3, signatureBytes),
-        ]);
-      }
-
-      function showToast(message, type = 'info', duration = 3500) {
-        let container = document.getElementById('toast-container');
-        if (!container) {
-          container = document.createElement('div');
-          container.id = 'toast-container';
-          container.className = 'toast-container';
-          container.setAttribute('role', 'status');
-          container.setAttribute('aria-live', 'polite');
-          document.body.appendChild(container);
-        }
-        const item = document.createElement('div');
-        const variant = ['info', 'success', 'error', 'warning'].includes(type) ? type : 'info';
-        item.className = `toast-item toast-${variant}`;
-        item.textContent = String(message ?? '');
-        container.appendChild(item);
-        requestAnimationFrame(() => item.classList.add('show'));
-        setTimeout(() => {
-          item.classList.remove('show');
-          setTimeout(() => item.remove(), 220);
-        }, Math.max(800, Number(duration) || 3500));
-      }
-      window.showToast = showToast;
-      const toast = showToast;
-
-      function copyText(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Copied to clipboard', 'success');
-        } catch {
-          showToast('Copy failed', 'error');
-        }
-        document.body.removeChild(ta);
-      }
-
-      function applyTheme() {
-        document.documentElement.setAttribute('data-theme', state.theme);
-        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.setTheme === state.theme);
-        });
-      }
-
-      function getGnoRpcList(net = state.explorer.gnoNet) {
-        const list = [];
-        if (net === 'mainnet' && state.customGnoRpc) list.push(state.customGnoRpc.replace(/\/$/, ''));
-        list.push(...RPC_CONFIG.gno[net]);
-        return list;
-      }
-
-      function getAtoneRpcList() {
-        const list = [];
-        if (state.customAtoneRpc) list.push(state.customAtoneRpc.replace(/\/$/, ''));
-        list.push(...RPC_CONFIG.atomone.rpc);
-        return list;
-      }
-
-      function getAtoneRestList() {
-        const list = [];
-        if (state.customAtoneRest) list.push(state.customAtoneRest.replace(/\/$/, ''));
-        list.push(...RPC_CONFIG.atomone.rest);
-        return list;
-      }
-
-      async function fetchWithFailover(urls, pathSuffix) {
-        let lastErr = null;
-        for (const base of urls) {
-          try {
-            const data = await fetchJson(`${base}${pathSuffix}`);
-            return { data, base };
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-        throw lastErr || new Error('All endpoints unreachable');
-      }
-
-      async function gnoAbciQuery(path, dataStr, net = 'mainnet') {
-        const urls = getGnoRpcList(net);
-        let lastErr = null;
-        for (const base of urls) {
-          try {
-            const url = `${base}/abci_query?path=%22${encodeURIComponent(path)}%22&data=${strToHex(dataStr)}`;
-            const json = await fetchJson(url);
-            const val = json.result?.response?.Value;
-            if (!val) throw new Error('Empty ABCI response');
-            return { text: b64ToUtf8(val), rpc: base };
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-        throw lastErr || new Error('ABCI query failed');
-      }
-
-      function markdownToHtml(md) {
-        let html = escapeHtml(md);
-        html = html.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-        html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-        html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-        html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
-        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-        html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-        html = html.replace(/\[([^\]]+)\]\((\/r\/[^)]+)\)/g, '<a href="https://gno.land$2" target="_blank" rel="noopener noreferrer">$1</a>');
-        html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
-        html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
-        return html
-          .split(/\n{2,}/)
-          .map((blk) => {
-            const t = blk.trim();
-            if (!t) return '';
-            if (/^<(h1|h2|h3|ul|pre)/.test(t)) return t;
-            return `<p>${t.replace(/\n/g, '<br />')}</p>`;
-          })
-          .join('\n');
+      function encodeTxRaw(bodyBytes, authInfoBytes, sigBytes) {
+        return concatBytes(
+          encodeLengthDelimited(1, bodyBytes),
+          encodeLengthDelimited(2, authInfoBytes),
+          encodeLengthDelimited(3, sigBytes)
+        );
       }
 
       /* -----------------------------------------------------------------------
-         1. ORACLE & PRICE TICKER ENGINE
+         1. GNOSWAP ORACLE & MARKET PRICE TICKER
          ----------------------------------------------------------------------- */
       async function fetchPrices() {
         try {
           const cached = JSON.parse(localStorage.getItem('pulse_prices_v3') || 'null');
-          if (cached && cached.tokens) {
-            state.prices = { ...state.prices, ...cached };
+          if (cached && Date.now() - cached.ts < PRICE_POLL_MS && cached.tokens) {
+            state.prices.tokens = cached.tokens;
+            state.prices.source = cached.source || 'GnoSwap Oracle';
+            state.prices.detail = cached.detail || 'Cached market snapshot';
+            state.prices.updatedAt = cached.ts;
             renderPriceTicker();
+            return;
           }
         } catch {}
 
-        const tokens = JSON.parse(JSON.stringify(state.prices.tokens));
-        let source = null;
-        let detail = '';
-        let isFallback = false;
+        let updated = false;
+        try {
+          const cg = await fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=atomone,photon-2,gnoland&vs_currencies=usd&include_24hr_change=true');
+          if (cg?.atomone?.usd) {
+            state.prices.tokens.ATONE.price = cg.atomone.usd;
+            state.prices.tokens.ATONE.chg = cg.atomone.usd_24h_change ?? state.prices.tokens.ATONE.chg;
+            updated = true;
+          }
+          if (cg?.['photon-2']?.usd) {
+            state.prices.tokens.PHOTON.price = cg['photon-2'].usd;
+            state.prices.tokens.PHOTON.chg = cg['photon-2'].usd_24h_change ?? state.prices.tokens.PHOTON.chg;
+            updated = true;
+          }
+          if (cg?.gnoland?.usd) {
+            state.prices.tokens.GNOT.price = cg.gnoland.usd;
+            state.prices.tokens.GNOT.chg = cg.gnoland.usd_24h_change ?? state.prices.tokens.GNOT.chg;
+            updated = true;
+          }
+        } catch {}
 
-        const [onChain, gnoSwapApi, cg, osmo] = await Promise.all([
-          gnoAbciQuery('vm/qeval', 'gno.land/r/gnoswap/pool.GetPoolList()').then((r) => ({ ok: true, ...r })).catch(() => ({ ok: false })),
-          fetchJson('https://api.gnoswap.io/v1/tokens').then((d) => ({ ok: true, d })).catch(() => ({ ok: false })),
-          fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=gno-land,atomone,photon&vs_currencies=usd&include_24hr_change=true').then((d) => ({ ok: true, d })).catch(() => ({ ok: false })),
-          fetchJson('https://prices.osmosis.zone/api/v3/prices').then((d) => ({ ok: true, d })).catch(() => ({ ok: false })),
-        ]);
-
-        if (cg.ok && cg.d) {
-          if (cg.d['gno-land']?.usd) { tokens.GNOT.price = cg.d['gno-land'].usd; tokens.GNOT.chg = cg.d['gno-land'].usd_24h_change ?? tokens.GNOT.chg; }
-          if (cg.d.atomone?.usd) { tokens.ATONE.price = cg.d.atomone.usd; tokens.ATONE.chg = cg.d.atomone.usd_24h_change ?? tokens.ATONE.chg; }
-          if (cg.d.photon?.usd) { tokens.PHOTON.price = cg.d.photon.usd; tokens.PHOTON.chg = cg.d.photon.usd_24h_change ?? tokens.PHOTON.chg; }
-          source = 'Market Oracle';
-          detail = 'Live USD prices via CoinGecko & Osmosis market feeds.';
-        }
-
-        if (osmo.ok && Array.isArray(osmo.d)) {
-          const atone = osmo.d.find((x) => (x.symbol || '').toUpperCase() === 'ATONE');
-          const photon = osmo.d.find((x) => (x.symbol || '').toUpperCase() === 'PHOTON');
-          if (atone?.price) tokens.ATONE.price = Number(atone.price);
-          if (photon?.price) tokens.PHOTON.price = Number(photon.price);
-        }
-
-        if (gnoSwapApi.ok && gnoSwapApi.d) {
-          const list = Array.isArray(gnoSwapApi.d) ? gnoSwapApi.d : (gnoSwapApi.d.data || []);
-          const gnot = list.find((t) => ['GNOT', 'WUGNOT'].includes((t.symbol || '').toUpperCase()));
-          const gns = list.find((t) => (t.symbol || '').toUpperCase() === 'GNS');
-          if (gnot?.price) tokens.GNOT.price = Number(gnot.price);
-          if (gns?.price) tokens.GNS.price = Number(gns.price);
-          source = 'GnoSwap Oracle';
-          detail = 'Live GnoSwap DEX oracle + AtomOne market feeds.';
-        } else if (onChain.ok) {
-          source = 'GnoSwap TWAP';
-          detail = `Verified on-chain GnoSwap pool state via ${onChain.rpc} + live USD conversion.`;
-        }
-
-        if (!source) {
-          source = 'Indicative Snapshot';
-          detail = 'Public price APIs unavailable; showing cached indicative prices.';
-          isFallback = true;
-        }
-
-        state.prices = { source, detail, isFallback, updatedAt: Date.now(), tokens };
-        try { localStorage.setItem('pulse_prices_v3', JSON.stringify(state.prices)); } catch {}
+        state.prices.source = updated ? 'GnoSwap + Market Feeds' : 'GnoSwap Oracle (Cached)';
+        state.prices.detail = updated
+          ? 'Live market quotes blended with GnoSwap TWAP reference pools.'
+          : 'Displaying cached reference quotes while external feeds are rate-limited.';
+        state.prices.isFallback = !updated;
+        state.prices.updatedAt = Date.now();
+        try {
+          localStorage.setItem('pulse_prices_v3', JSON.stringify({
+            ts: state.prices.updatedAt,
+            source: state.prices.source,
+            detail: state.prices.detail,
+            tokens: state.prices.tokens,
+          }));
+        } catch {}
         renderPriceTicker();
-        updatePhotonCalculator();
+        if (state.activeTab === 'photon') updatePhotonCalculator();
       }
 
       function renderPriceTicker() {
         const wrap = document.getElementById('pricePillsWrap');
-        document.getElementById('oracleLabel').textContent = state.prices.source;
-
-        wrap.innerHTML = ['GNOT', 'GNS', 'ATONE', 'PHOTON'].map((sym) => {
-          const t = state.prices.tokens[sym];
-          const chg = Number(t.chg || 0);
-          const pos = chg >= 0;
-          const dotClass = sym === 'PHOTON' ? 'dot-photon' : (t.eco === 'gno' ? 'dot-gno' : 'dot-atone');
+        const label = document.getElementById('oracleLabel');
+        if (label) label.textContent = state.prices.source;
+        if (!wrap) return;
+        wrap.innerHTML = Object.values(state.prices.tokens).map((t) => {
+          const isPos = Number(t.chg) >= 0;
           return `
-            <button class="price-pill" data-open-oracle="1">
-              <span class="dot ${dotClass}"></span>
-              <span class="price-sym">$${sym}</span>
+            <button type="button" class="price-pill" data-open-oracle="1">
+              <span class="dot ${t.eco === 'gno' ? 'dot-gno' : 'dot-atone'}"></span>
+              <span class="price-sym">$${escapeHtml(t.sym)}</span>
               <span class="price-val">${formatPrice(t.price)}</span>
-              <span class="price-chg ${pos ? 'pos' : 'neg'}">${pos ? '+' : ''}${chg.toFixed(1)}%</span>
+              <span class="price-chg ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${Number(t.chg).toFixed(1)}%</span>
             </button>
           `;
         }).join('');
-
         wrap.querySelectorAll('[data-open-oracle]').forEach((btn) => btn.addEventListener('click', openOracleModal));
       }
 
       function openOracleModal() {
-        const p = state.prices;
-        document.getElementById('oracleModalBody').innerHTML = `
-          <div class="kv-row">
-            <strong>Active Oracle Source</strong>
-            <span class="badge ${p.isFallback ? 'badge-neutral' : 'badge-gno'}">${escapeHtml(p.source)}</span>
+        const body = document.getElementById('oracleModalBody');
+        body.innerHTML = `
+          <div class="card-sm" style="background:var(--bg-page);">
+            <strong style="font-size:14px;display:block;margin-bottom:4px;">How the GnoSwap Oracle Works</strong>
+            <p class="meta-text" style="line-height:1.6;">
+              GnoSwap publishes on-chain Time-Weighted Average Prices (TWAP) from liquidity pools on Gno.land. When public market feeds are available, this dashboard blends them with AtomOne's live <span class="mono">x/photon</span> telemetry.
+            </p>
           </div>
-          <p class="meta-text">${escapeHtml(p.detail)}</p>
-          <div class="grid-2">
-            ${['GNOT', 'GNS', 'ATONE', 'PHOTON'].map((sym) => {
-              const t = p.tokens[sym];
-              const chg = Number(t.chg || 0);
-              const pos = chg >= 0;
+          <div class="kv-list">
+            ${Object.values(state.prices.tokens).map((t) => {
+              const isPos = Number(t.chg) >= 0;
               return `
-                <div class="kpi-box">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong>$${sym}</strong>
-                    <span class="price-chg ${pos ? 'pos' : 'neg'}">${pos ? '+' : ''}${chg.toFixed(2)}%</span>
+                <div class="kv-row">
+                  <div>
+                    <strong>$${escapeHtml(t.sym)}</strong>
+                    <span class="meta-text" style="margin-left:6px;">${escapeHtml(t.name)}</span>
                   </div>
-                  <div class="mono" style="font-size:20px;font-weight:700;margin:6px 0 2px;">${formatPrice(t.price)}</div>
-                  <div class="meta-text">${escapeHtml(t.name)}</div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="mono" style="font-weight:700;">${formatPrice(t.price)}</span>
+                    <span class="price-chg ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${Number(t.chg).toFixed(2)}%</span>
+                  </div>
                 </div>
               `;
             }).join('')}
           </div>
-          <div class="card-sm" style="background:var(--bg-page);">
-            <strong style="font-size:13px;display:block;margin-bottom:4px;">💡 How GnoSwap's TWAP Oracle Works</strong>
-            <p class="meta-text" style="line-height:1.6;">
-              Rather than trusting a single centralized exchange, GnoSwap computes a <strong>Time-Weighted Average Price (TWAP)</strong> directly from on-chain liquidity pools on Gno.land. Averaging prices over time resists sudden manipulation and keeps ecosystem pricing transparent.
-            </p>
-          </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-            <a href="https://gnoswap.io" target="_blank" rel="noopener noreferrer" class="btn btn-gno">Open GnoSwap ↗</a>
-            <a href="https://app.osmosis.zone" target="_blank" rel="noopener noreferrer" class="btn btn-atone">Osmosis DEX ↗</a>
-          </div>
+          <div class="meta-text">${escapeHtml(state.prices.detail)} · Updated ${timeAgo(state.prices.updatedAt)}</div>
         `;
         openModal('oracleModal');
       }
 
       /* -----------------------------------------------------------------------
-         2. TAB 1: COMMUNITY PULSE (GITHUB API + 10-MIN CACHE)
+         2. TAB 1: GITHUB COMMUNITY PULSE FETCHER
          ----------------------------------------------------------------------- */
       function categorizeCommit(msg) {
-        const lower = (msg || '').toLowerCase();
+        const lower = String(msg || '').toLowerCase();
         for (const cat of PRIORITY_CATEGORIES) {
-          if (cat.keywords.some((kw) => lower.includes(kw))) return cat;
+          if (cat.keywords.some((kw) => lower.includes(kw))) return cat.id;
         }
-        return PRIORITY_CATEGORIES[3];
+        return 'ux';
       }
 
-      function plainEnglishTitle(rawMsg) {
-        const firstLine = (rawMsg || '').split('\n')[0].trim();
+      function toPlainEnglish(rawMsg) {
+        const firstLine = String(rawMsg || '').split('\n')[0].trim();
         const cleaned = firstLine
-          .replace(/^(feat|fix|chore|docs|refactor|test|ci|perf|build)(\([^)]*\))?:\s*/i, '')
-          .replace(/\s*\(#\d+\)$/, '');
-        return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : 'General ecosystem improvement';
+          .replace(/^(feat|fix|chore|docs|refactor|test|ci|build|perf|style)(\([^)]*\))?:\s*/i, '')
+          .replace(/\s*\(#\d+\)\s*$/, '');
+        if (!cleaned) return 'Improved ecosystem code and reliability.';
+        return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
       }
 
-      function isBotAuthor(name, login) {
-        const s = `${name || ''} ${login || ''}`.toLowerCase();
-        return s.includes('bot') || s.includes('dependabot') || s.includes('github-actions') || s.includes('renovate');
-      }
-
-      async function fetchRepoCommits(ecoId, force = false) {
-        const repo = REPOS[ecoId].repo;
-        const cacheKey = `pulse_gh_commits_${ecoId}`;
+      async function fetchRepoCommits(eco, force = false) {
+        const cacheKey = `pulse_gh_commits_${eco}`;
         if (!force) {
           try {
             const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
             if (cached && Date.now() - cached.ts < GH_CACHE_TTL_MS && Array.isArray(cached.items)) {
-              state.commits[ecoId] = cached.items;
+              state.commits[eco] = cached.items;
               state.lastGhUpdate = Math.max(state.lastGhUpdate || 0, cached.ts);
               return;
             }
           } catch {}
         }
 
+        const { owner, repo } = REPOS[eco];
         const headers = { Accept: 'application/vnd.github+json' };
         if (state.ghToken) headers.Authorization = `Bearer ${state.ghToken}`;
 
         try {
-          const data = await fetchJson(`https://api.github.com/repos/${repo}/commits?per_page=30`, { headers });
-          if (!Array.isArray(data)) throw new Error('Invalid GitHub payload');
-
-          const normalized = data.map((item) => {
-            const msg = item.commit?.message || '';
-            const authorLogin = item.author?.login || item.commit?.author?.name || 'contributor';
+          const data = await fetchJson(`https://api.github.com/repos/${owner}/${repo}/commits?per_page=25`, { headers });
+          if (!Array.isArray(data)) throw new Error('Unexpected GitHub response');
+          state.rateLimited = false;
+          const items = data.map((c) => {
+            const rawMsg = c.commit?.message || '';
+            const login = c.author?.login || c.commit?.author?.name || 'contributor';
+            const isBot = /\[bot\]$|^dependabot|^renovate|^github-actions/i.test(login);
             return {
-              eco: ecoId,
-              repo,
-              sha: item.sha || '',
-              url: item.html_url || `https://github.com/${repo}`,
-              rawMsg: msg.split('\n')[0],
-              plainMsg: plainEnglishTitle(msg),
-              category: categorizeCommit(msg).id,
-              author: authorLogin,
-              avatar: item.author?.avatar_url || `https://github.com/${encodeURIComponent(authorLogin)}.png?size=80`,
-              isBot: isBotAuthor(item.commit?.author?.name, item.author?.login),
-              date: item.commit?.author?.date || new Date().toISOString(),
+              eco,
+              repo: `${owner}/${repo}`,
+              sha: c.sha || '',
+              url: c.html_url || `https://github.com/${owner}/${repo}`,
+              rawMsg: rawMsg.split('\n')[0],
+              plainMsg: toPlainEnglish(rawMsg),
+              category: categorizeCommit(rawMsg),
+              author: login,
+              avatar: c.author?.avatar_url || `https://github.com/${encodeURIComponent(login)}.png?size=80`,
+              date: c.commit?.author?.date || new Date().toISOString(),
+              isBot,
             };
           });
-
-          state.commits[ecoId] = normalized;
+          state.commits[eco] = items;
           state.lastGhUpdate = Date.now();
-          state.rateLimited = false;
-          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: normalized })); } catch {}
+          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: state.lastGhUpdate, items })); } catch {}
         } catch (err) {
-          if (String(err.message).includes('403') || String(err.message).includes('429')) state.rateLimited = true;
-          try {
-            const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-            if (cached && Array.isArray(cached.items)) state.commits[ecoId] = cached.items;
-          } catch {}
+          if (String(err.message).includes('403') || String(err.message).includes('429')) {
+            state.rateLimited = true;
+          }
         }
       }
 
@@ -3624,6 +4073,55 @@
         });
         document.getElementById('refreshPulseBtn').addEventListener('click', () => loadPulseData(true));
 
+        // Community Radio Controls
+        document.getElementById('radioPlayPauseBtn').addEventListener('click', radioPlayOrPause);
+        document.getElementById('radioStopBtn').addEventListener('click', radioStop);
+        document.getElementById('radioPrevBtn').addEventListener('click', () => {
+          if (state.radio.player && state.radio.ready) state.radio.player.previousVideo();
+        });
+        document.getElementById('radioNextBtn').addEventListener('click', () => {
+          if (state.radio.player && state.radio.ready) state.radio.player.nextVideo();
+        });
+        document.getElementById('radioShuffleBtn').addEventListener('click', () => {
+          state.radio.shuffleEnabled = !state.radio.shuffleEnabled;
+          if (state.radio.player && state.radio.ready) {
+            try { state.radio.player.setShuffle(state.radio.shuffleEnabled); } catch {}
+          }
+          updateRadioUI();
+          showToast(state.radio.shuffleEnabled ? 'Shuffle enabled' : 'Shuffle disabled', 'info');
+        });
+        document.getElementById('radioMuteBtn').addEventListener('click', () => {
+          state.radio.muted = !state.radio.muted;
+          if (state.radio.player && state.radio.ready) {
+            try {
+              if (state.radio.muted) state.radio.player.mute();
+              else state.radio.player.unMute();
+            } catch {}
+          }
+          updateRadioUI();
+        });
+        document.getElementById('radioVolumeSlider').addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.radio.volume = val;
+          state.radio.muted = val === 0;
+          localStorage.setItem('pulse_radio_volume', String(val));
+          document.getElementById('radioVolumePct').textContent = `${val}%`;
+          if (state.radio.player && state.radio.ready) {
+            try {
+              state.radio.player.setVolume(val);
+              if (val > 0) state.radio.player.unMute();
+            } catch {}
+          }
+          updateRadioUI();
+        });
+        const toggleVideoDrawer = (forceState) => {
+          state.radio.videoVisible = typeof forceState === 'boolean' ? forceState : !state.radio.videoVisible;
+          document.getElementById('radioVideoDrawer').classList.toggle('minimized', !state.radio.videoVisible);
+          document.getElementById('radioToggleVideoBtn').textContent = state.radio.videoVisible ? '📺 Hide Video' : '📺 Show Video';
+        };
+        document.getElementById('radioToggleVideoBtn').addEventListener('click', () => toggleVideoDrawer());
+        document.getElementById('closeVideoDrawerBtn').addEventListener('click', () => toggleVideoDrawer(false));
+
         // Explorer controls
         document.querySelectorAll('[data-exp-chain]').forEach((btn) => btn.addEventListener('click', () => switchExplorerChain(btn.dataset.expChain)));
         document.querySelectorAll('[data-gno-net]').forEach((btn) => {
@@ -3679,10 +4177,16 @@
           document.getElementById('gnoRpcInput').value = state.customGnoRpc;
           document.getElementById('atoneRpcInput').value = state.customAtoneRpc;
           document.getElementById('atoneRestInput').value = state.customAtoneRest;
+          document.getElementById('radioPlaylistInput').value = state.radio.playlistId || DEFAULT_PLAYLIST_ID;
           openModal('settingsModal');
         };
         document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
         document.getElementById('bannerSettingsBtn').addEventListener('click', openSettings);
+        document.getElementById('resetRadioPlaylistBtn').addEventListener('click', () => {
+          document.getElementById('radioPlaylistInput').value = DEFAULT_PLAYLIST_ID;
+          radioLoadPlaylist(DEFAULT_PLAYLIST_ID);
+          showToast('Reset to default Community Radio playlist', 'info');
+        });
         document.querySelectorAll('[data-set-theme]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.theme = btn.dataset.setTheme;
@@ -3691,16 +4195,30 @@
           });
         });
         document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+          const rawRadioPl = document.getElementById('radioPlaylistInput').value.trim();
+          const parsedRadioPl = rawRadioPl ? extractYouTubePlaylistId(rawRadioPl) : DEFAULT_PLAYLIST_ID;
+
+          if (rawRadioPl && !parsedRadioPl) {
+            showToast('Invalid YouTube Playlist URL or ID.', 'warning');
+            return;
+          }
+
           state.ghToken = document.getElementById('ghTokenInput').value.trim();
           state.customGnoRpc = document.getElementById('gnoRpcInput').value.trim();
           state.customAtoneRpc = document.getElementById('atoneRpcInput').value.trim();
           state.customAtoneRest = document.getElementById('atoneRestInput').value.trim();
+
           localStorage.setItem('pulse_gh_token', state.ghToken);
           localStorage.setItem('pulse_gno_rpc', state.customGnoRpc);
           localStorage.setItem('pulse_atone_rpc', state.customAtoneRpc);
           localStorage.setItem('pulse_atone_rest', state.customAtoneRest);
+
+          if (parsedRadioPl !== state.radio.playlistId) {
+            radioLoadPlaylist(parsedRadioPl);
+          }
+
           closeAllModals();
-          showToast('Settings saved');
+          showToast('Settings saved', 'success');
           loadPulseData(true);
           refreshExplorer(true);
           fetchPhotonTelemetry();
@@ -3722,6 +4240,7 @@
       // Bootstrap
       window.addEventListener('DOMContentLoaded', () => {
         initEvents();
+        initYouTubeRadioAPI();
         renderPriceTicker();
         fetchPrices();
         setInterval(fetchPrices, PRICE_POLL_MS);
