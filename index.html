@@ -1757,7 +1757,7 @@
       </div>
       <div id="readerModalBody" class="article-prose"></div>
       <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <span class="meta-text">Fetched directly via Tendermint2 <span class="mono">vm/qrender</span></span>
+        <span id="readerSourceFooter" class="meta-text">Fetched directly via Tendermint2 <span class="mono">vm/qrender</span></span>
         <a id="readerExternalUrl" href="https://gno.land/r/gnoland/blog" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open on gno.land ↗</a>
       </div>
     </div>
@@ -1978,10 +1978,69 @@
       ];
 
       const FALLBACK_ATONE_BLOGS = [
-        { id: 'atone-v4', eco: 'atomone', title: 'AtomOne v4: Technical Reference & Upgrade Overview', date: 'Apr 22, 2026', excerpt: 'A look at the AtomOne v4 upgrade, detailing core protocol enhancements, validator operations, and network security.', url: 'https://atom.one/blog/' },
-        { id: 'atone-v3', eco: 'atomone', title: 'AtomOne v3: A Roadmap in Motion', date: 'Oct 2, 2025', excerpt: 'Highlighting the milestones achieved in AtomOne v3 and how the minimalist hub is advancing community governance.', url: 'https://atom.one/blog/' },
-        { id: 'atone-v2', eco: 'atomone', title: 'AtomOne v2 — The PHOTON-Powered Upgrade', date: 'May 28, 2025', excerpt: 'Separating staking security ($ATONE) from predictable network transaction fees ($PHOTON) for everyday users.', url: 'https://atom.one/blog/' },
-        { id: 'atone-utility', eco: 'atomone', title: 'The Utility of the ATOM and ATONE Staking Tokens', date: 'Feb 27, 2025', excerpt: 'Explaining how dual-token design protects stakers, aligns constitutional governance, and keeps fees accessible.', url: 'https://atom.one/blog/' },
+        {
+          id: 'atone-v4-technical-reference',
+          eco: 'atomone',
+          slug: 'atomone-v4-technical-reference',
+          title: 'AtomOne v4: Technical Reference',
+          date: 'April 22, 2026',
+          excerpt: 'AtomOne v4 is built on three distinct pillars: a full upgrade to Cosmos SDK v0.50 and IBC-go v10, the introduction of Governors as a governance-specific delegation mechanism decoupled from staking, and constitutional economic controls including network-enforced validator commission and the Nakamoto Bonus reward mechanism.',
+          url: 'https://atom.one/blog/atomone-v4-technical-reference/',
+        },
+        {
+          id: 'atone-v3-roadmap-in-motion',
+          eco: 'atomone',
+          slug: 'atomone-v3-a-roadmap-in-motion',
+          title: 'AtomOne v3: A Roadmap in Motion',
+          date: 'October 2, 2025',
+          excerpt: "AtomOne's v3 upgrade enters Phase 1: Implementation, putting four passed governance proposals into practice—dynamic deposits, dynamic quorums, Treasury/Community Pool PHOTON conversion, and the adaptive DynamicFee module.",
+          url: 'https://atom.one/blog/atomone-v3-a-roadmap-in-motion/',
+        },
+        {
+          id: 'atone-v2-photon-powered-upgrade',
+          eco: 'atomone',
+          slug: 'atomone-v2-the-photon-powered-upgrade',
+          title: 'AtomOne v2 - The PHOTON-Powered Upgrade',
+          date: 'May 28, 2025',
+          excerpt: 'Shaped by the community and validators, AtomOne v2 introduces PHOTON, a dedicated fee token enabling modular growth, clearer dual-token roles, and a scalable community-driven future.',
+          url: 'https://atom.one/blog/atomone-v2-the-photon-powered-upgrade/',
+        },
+        {
+          id: 'atone-utility-atom-atone',
+          eco: 'atomone',
+          slug: 'the-utility-of-the-atom-and-atone-staking-tokens',
+          title: 'The Utility of the ATOM and ATONE Staking Tokens',
+          date: 'February 27, 2025',
+          excerpt: 'A deep dive into the economic roles, staking utility, and governance design of ATOM and ATONE across the Interchain.',
+          url: 'https://atom.one/blog/',
+        },
+        {
+          id: 'atone-journey-to-launch',
+          eco: 'atomone',
+          slug: 'the-journey-to-atomone-launch',
+          title: 'The Journey to AtomOne Launch: The Future of Decentralized Blockchain Governance',
+          date: 'October 21, 2024',
+          excerpt: 'The AtomOne chain is live! Marking the launch of a minimal, community-governed Cosmos Hub fork guided by a living constitution.',
+          url: 'https://atom.one/blog/',
+        },
+        {
+          id: 'atone-constitution-progress',
+          eco: 'atomone',
+          slug: 'atomone-constitution-update-on-progress',
+          title: 'AtomOne Constitution - Update on Progress',
+          date: 'May 28, 2024',
+          excerpt: 'An update on the progress of the proposed AtomOne Constitution and collaborative drafting efforts across the GovGen community.',
+          url: 'https://atom.one/blog/',
+        },
+        {
+          id: 'atone-shape-future-govgen',
+          eco: 'atomone',
+          slug: 'shape-the-future-of-atomone-with-govgen',
+          title: 'Shape the Future of AtomOne with GovGen',
+          date: 'February 27, 2024',
+          excerpt: 'GovGen is a governance-only chain distinct from the AtomOne hub chain designed to help define and finalize the AtomOne Constitution before mainnet launch.',
+          url: 'https://atom.one/blog/',
+        },
       ];
 
       /* -----------------------------------------------------------------------
@@ -2087,17 +2146,10 @@
         return await res.json();
       }
 
-      function timeAgo(dateInput) {
-        if (!dateInput) return 'just now';
-        const ts = typeof dateInput === 'number' ? dateInput : new Date(dateInput).getTime();
-        if (isNaN(ts)) return '';
-        const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-        if (sec < 60) return `${sec}s ago`;
-        const min = Math.floor(sec / 60);
-        if (min < 60) return `${min}m ago`;
-        const hr = Math.floor(min / 60);
-        if (hr < 24) return `${hr}h ago`;
-        return `${Math.floor(hr / 24)}d ago`;
+      async function ghFetch(url) {
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (state.ghToken) headers.Authorization = `Bearer ${state.ghToken}`;
+        return await fetchJson(url, { headers });
       }
 
       function formatPrice(n) {
@@ -2111,6 +2163,22 @@
       function formatNum(n, maxFrac = 0) {
         if (n === null || n === undefined || isNaN(n)) return '—';
         return Number(n).toLocaleString(undefined, { maximumFractionDigits: maxFrac });
+      }
+
+      function timeAgo(input) {
+        if (!input) return '—';
+        const ts = input instanceof Date ? input.getTime() : (typeof input === 'number' ? input : Date.parse(String(input)));
+        if (isNaN(ts)) return '—';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 10) return 'just now';
+        if (diffSec < 60) return `${diffSec}s ago`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        const diffDay = Math.floor(diffHr / 24);
+        if (diffDay < 30) return `${diffDay}d ago`;
+        return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
       }
 
       function shortHash(h, left = 8, right = 6) {
@@ -3929,6 +3997,160 @@
       /* -----------------------------------------------------------------------
          5. TAB 4: ECOSYSTEM BLOGS
          ----------------------------------------------------------------------- */
+      function parseBlogDateMs(dateStr) {
+        if (!dateStr) return 0;
+        const ts = Date.parse(String(dateStr));
+        return isNaN(ts) ? 0 : ts;
+      }
+
+      function normalizeBlogKey(str) {
+        return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      }
+
+      function formatBlogDate(rawDate) {
+        if (!rawDate) return 'Official Post';
+        const d = new Date(rawDate);
+        if (isNaN(d.getTime())) return String(rawDate);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      }
+
+      function parseFrontmatter(raw) {
+        const text = String(raw || '').replace(/\r\n/g, '\n');
+        const meta = {};
+        let body = text;
+
+        const yamlMatch = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+        const tomlMatch = !yamlMatch ? text.match(/^\+\+\+\n([\s\S]*?)\n\+\+\+\n?([\s\S]*)$/) : null;
+
+        if (yamlMatch || tomlMatch) {
+          const fmBlock = (yamlMatch || tomlMatch)[1];
+          body = (yamlMatch || tomlMatch)[2].trim();
+          const sep = yamlMatch ? ':' : '=';
+          fmBlock.split('\n').forEach((line) => {
+            const idx = line.indexOf(sep);
+            if (idx === -1) return;
+            const key = line.slice(0, idx).trim().toLowerCase();
+            let val = line.slice(idx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+              val = val.slice(1, -1);
+            }
+            if (key) meta[key] = val;
+          });
+        }
+        return { meta, body: body.trim() };
+      }
+
+      function extractExcerptFromBody(body) {
+        const cleaned = String(body || '')
+          .replace(/```[\s\S]*?```/g, '')
+          .replace(/^#+\s+.*$/gm, '')
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/[*_`>#]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) return 'Official AtomOne blog article streamed live from atomone-hub/atom.one.';
+        return cleaned.length > 210 ? `${cleaned.slice(0, 207).trim()}…` : cleaned;
+      }
+
+      async function fetchAtomOneBlogs() {
+        const branches = ['main', 'master'];
+        let treeData = null;
+        let usedBranch = 'main';
+
+        for (const br of branches) {
+          try {
+            const data = await ghFetch(`https://api.github.com/repos/atomone-hub/atom.one/git/trees/${br}?recursive=1`);
+            if (data && Array.isArray(data.tree)) {
+              treeData = data.tree;
+              usedBranch = br;
+              break;
+            }
+          } catch {}
+        }
+
+        if (!treeData) throw new Error('Unable to load atomone-hub/atom.one tree');
+
+        const mdFiles = treeData.filter((item) => {
+          if (item.type !== 'blob' || !item.path) return false;
+          const p = item.path.toLowerCase();
+          if (!/(^|\/)(blog|posts)\//.test(p)) return false;
+          if (!/\.(md|mdx)$/.test(p)) return false;
+          const base = p.split('/').pop();
+          if (base === '_index.md' || base === '_index.mdx' || base === 'readme.md') return false;
+          // Exclude root blog/index.md, but allow nested blog/<slug>/index.md
+          if (base === 'index.md' || base === 'index.mdx') {
+            const parts = p.split('/');
+            const parent = parts[parts.length - 2] || '';
+            if (parent === 'blog' || parent === 'posts') return false;
+          }
+          return true;
+        });
+
+        const livePosts = [];
+        await Promise.all(mdFiles.map(async (file) => {
+          try {
+            const rawUrl = `https://raw.githubusercontent.com/atomone-hub/atom.one/${usedBranch}/${file.path}`;
+            const res = await fetchWithTimeout(rawUrl, {}, 7000);
+            const rawText = await res.text();
+            const { meta, body } = parseFrontmatter(rawText);
+
+            if (String(meta.draft || '').toLowerCase() === 'true') return;
+
+            const parts = file.path.split('/');
+            const fileName = parts[parts.length - 1];
+            const isFolderIndex = /^index\.mdx?$/i.test(fileName);
+            const rawSlugSource = isFolderIndex ? (parts[parts.length - 2] || 'post') : fileName.replace(/\.mdx?$/i, '');
+            const derivedSlug = rawSlugSource.replace(/^\d{4}-\d{2}-\d{2}-/, '').toLowerCase();
+            const slug = (meta.slug || derivedSlug).replace(/^\/+|\/+$/g, '');
+
+            const dateFromPath = file.path.match(/(\d{4}-\d{2}-\d{2})/);
+            const rawDate = meta.date || (dateFromPath ? dateFromPath[1] : '');
+            const title = meta.title || derivedSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            const excerpt = meta.description || meta.summary || meta.excerpt || extractExcerptFromBody(body);
+            const extLink = meta.external_url || meta.externalurl || meta.link || '';
+            const url = extLink || `https://atom.one/blog/${slug}/`;
+
+            livePosts.push({
+              id: `atone-live-${slug}`,
+              eco: 'atomone',
+              slug,
+              title,
+              date: formatBlogDate(rawDate),
+              dateMs: parseBlogDateMs(rawDate),
+              excerpt,
+              body,
+              url,
+              isLive: true,
+            });
+          } catch {}
+        }));
+
+        // Merge live GitHub posts with fallback catalog (preferring live posts on duplicate title/slug)
+        const merged = [];
+        const seenTitles = new Set();
+        const seenSlugs = new Set();
+
+        livePosts.forEach((p) => {
+          merged.push(p);
+          seenTitles.add(normalizeBlogKey(p.title));
+          if (p.slug) seenSlugs.add(normalizeBlogKey(p.slug));
+        });
+
+        FALLBACK_ATONE_BLOGS.forEach((fb) => {
+          const tKey = normalizeBlogKey(fb.title);
+          const sKey = normalizeBlogKey(fb.slug);
+          if (!seenTitles.has(tKey) && (!sKey || !seenSlugs.has(sKey))) {
+            merged.push({ ...fb, dateMs: parseBlogDateMs(fb.date) });
+            seenTitles.add(tKey);
+            if (sKey) seenSlugs.add(sKey);
+          }
+        });
+
+        merged.sort((a, b) => (b.dateMs || parseBlogDateMs(b.date)) - (a.dateMs || parseBlogDateMs(a.date)));
+        return { posts: merged, liveCount: livePosts.length };
+      }
+
       function parseGnoBlogMarkdown(md) {
         const posts = [];
         const regex = /\[([^\]]+)\]\(\/r\/gnoland\/blog:(p\/[^)\s]+)\)/g;
@@ -3950,6 +4172,7 @@
             renderPath,
             title,
             date: dm ? dm[1] : 'On-Chain Post',
+            dateMs: parseBlogDateMs(dm ? dm[1] : ''),
             excerpt: 'Published directly on the Gno.land blockchain inside r/gnoland/blog. Click Read Article to stream the full text from chain.',
             url: `https://gno.land/r/gnoland/blog:${renderPath}`,
           });
@@ -3964,37 +4187,30 @@
             if (parsed.length > 0) { state.blogs.gnoPosts = parsed; state.blogs.gnoLive = true; }
           }).catch(() => { state.blogs.gnoLive = false; });
 
-        const atoneTask = fetchJson('https://api.github.com/repos/atomone-hub/website/contents/blog')
-          .then((files) => {
-            if (Array.isArray(files)) {
-              const md = files.filter((f) => f.name && f.name.endsWith('.md')).slice(0, 6);
-              if (md.length) {
-                const live = md.map((f) => {
-                  const clean = f.name.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '').replace(/-/g, ' ');
-                  const dm = f.name.match(/^(\d{4}-\d{2}-\d{2})/);
-                  return {
-                    id: `atone-${f.name}`, eco: 'atomone',
-                    title: clean.charAt(0).toUpperCase() + clean.slice(1),
-                    date: dm ? dm[1] : 'Official Post',
-                    excerpt: 'Official AtomOne blog article published via the AtomOne website repository.',
-                    url: 'https://atom.one/blog/',
-                  };
-                });
-                state.blogs.atonePosts = [...live, ...FALLBACK_ATONE_BLOGS].slice(0, 6);
-                state.blogs.atoneLive = true;
-              }
-            }
-          }).catch(() => { state.blogs.atoneLive = false; });
+        const atoneTask = fetchAtomOneBlogs()
+          .then(({ posts, liveCount }) => {
+            state.blogs.atonePosts = posts;
+            state.blogs.atoneLive = liveCount > 0;
+          })
+          .catch(() => {
+            state.blogs.atonePosts = [...FALLBACK_ATONE_BLOGS].sort((a, b) => parseBlogDateMs(b.date) - parseBlogDateMs(a.date));
+            state.blogs.atoneLive = false;
+          });
 
         await Promise.all([gnoTask, atoneTask]);
         if (state.activeTab === 'blogs') renderBlogsTab();
       }
 
       async function openGnoArticle(post) {
-        document.getElementById('readerModalBadge').textContent = 'Gno.land · On-Chain Blog';
+        const badge = document.getElementById('readerModalBadge');
+        badge.className = 'badge badge-gno';
+        badge.textContent = 'Gno.land · On-Chain Blog';
         document.getElementById('readerModalTitle').textContent = post.title;
         document.getElementById('readerModalDate').textContent = post.date;
-        document.getElementById('readerExternalUrl').href = post.url;
+        document.getElementById('readerSourceFooter').innerHTML = 'Fetched directly via Tendermint2 <span class="mono">vm/qrender</span>';
+        const extBtn = document.getElementById('readerExternalUrl');
+        extBtn.href = post.url;
+        extBtn.textContent = 'Open on gno.land ↗';
         const body = document.getElementById('readerModalBody');
         body.innerHTML = `<div class="empty-state">Streaming article directly from gno.land/r/gnoland/blog…</div>`;
         openModal('readerModal');
@@ -4034,13 +4250,34 @@
         }
       }
 
+      function openAtomOneArticle(post) {
+        const badge = document.getElementById('readerModalBadge');
+        badge.className = 'badge badge-atone';
+        badge.textContent = 'AtomOne · Official Blog';
+        document.getElementById('readerModalTitle').textContent = post.title;
+        document.getElementById('readerModalDate').textContent = post.date;
+        document.getElementById('readerSourceFooter').innerHTML = post.body
+          ? 'Streamed live from <span class="mono">atomone-hub/atom.one</span>'
+          : 'Official AtomOne Blog Archive';
+        const extBtn = document.getElementById('readerExternalUrl');
+        extBtn.href = post.url;
+        extBtn.textContent = 'Open on atom.one ↗';
+        const body = document.getElementById('readerModalBody');
+        body.innerHTML = post.body
+          ? markdownToHtml(post.body)
+          : `${markdownToHtml(post.excerpt)}<p class="meta-text" style="margin-top:14px;">Use <strong>Open on atom.one ↗</strong> below to read the full article on the official AtomOne website.</p>`;
+        openModal('readerModal');
+      }
+
       function renderBlogsTab() {
         document.getElementById('blogSourceNote').textContent =
-          `Gno.land: ${state.blogs.gnoLive ? 'Live On-Chain (r/gnoland/blog)' : 'Verified Curated Archive'} · AtomOne: ${state.blogs.atoneLive ? 'Live GitHub Feed' : 'Verified Curated Archive'}`;
+          `Gno.land: ${state.blogs.gnoLive ? 'Live On-Chain (r/gnoland/blog)' : 'Verified Curated Archive'} · AtomOne: ${state.blogs.atoneLive ? 'Live GitHub Stream (atomone-hub/atom.one)' : `Official Fallback Catalog (${state.blogs.atonePosts.length} posts)`}`;
 
         let posts = [];
         if (state.blogs.filter === 'all' || state.blogs.filter === 'gno') posts = posts.concat(state.blogs.gnoPosts);
         if (state.blogs.filter === 'all' || state.blogs.filter === 'atomone') posts = posts.concat(state.blogs.atonePosts);
+        posts.sort((a, b) => (b.dateMs || parseBlogDateMs(b.date)) - (a.dateMs || parseBlogDateMs(a.date)));
+
         const q = state.blogs.search.trim().toLowerCase();
         if (q) posts = posts.filter((p) => (p.title + ' ' + p.excerpt).toLowerCase().includes(q));
 
@@ -4051,11 +4288,12 @@
         }
         grid.innerHTML = posts.map((p) => {
           const isGno = p.eco === 'gno';
+          const canReadInApp = isGno || Boolean(p.body);
           return `
             <article class="blog-card">
               <div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <span class="badge ${isGno ? 'badge-gno' : 'badge-atone'}">${isGno ? 'Gno.land · On-Chain' : 'AtomOne'}</span>
+                  <span class="badge ${isGno ? 'badge-gno' : 'badge-atone'}">${isGno ? 'Gno.land · On-Chain' : (p.isLive ? 'AtomOne · Live' : 'AtomOne')}</span>
                   <span class="meta-text">${escapeHtml(p.date)}</span>
                 </div>
                 <h3>${escapeHtml(p.title)}</h3>
@@ -4064,7 +4302,9 @@
               <div class="blog-foot">
                 ${isGno
                   ? `<button class="btn btn-gno" data-read-gno="${escapeHtml(p.id)}">Read Article</button>`
-                  : `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-atone">Read Article ↗</a>`}
+                  : (canReadInApp
+                      ? `<button class="btn btn-atone" data-read-atone="${escapeHtml(p.id)}">Read Article</button>`
+                      : `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-atone">Read Article ↗</a>`)}
                 <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="meta-text">Source ↗</a>
               </div>
             </article>
@@ -4075,6 +4315,13 @@
           btn.addEventListener('click', () => {
             const found = state.blogs.gnoPosts.find((x) => x.id === btn.dataset.readGno);
             if (found) openGnoArticle(found);
+          });
+        });
+
+        grid.querySelectorAll('[data-read-atone]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = state.blogs.atonePosts.find((x) => x.id === btn.dataset.readAtone);
+            if (found) openAtomOneArticle(found);
           });
         });
       }
