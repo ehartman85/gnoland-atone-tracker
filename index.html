@@ -5237,5 +5237,177 @@
 })();
 </script>
 
+<!-- PULSE_UI_MODE_NET_PATCH -->
+<style>
+  html[data-ui="simple"] .dev-only { display: none !important; }
+  html[data-ui="dev"] .simple-only { display: none !important; }
+  .pulse-dev-box {
+    margin-top: .75rem;
+    padding: .75rem;
+    border-radius: 10px;
+    background: #0b110e;
+    border: 1px solid #26362e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .78rem;
+    color: #b7cbc0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+<script>
+(() => {
+  const NETS = {
+    mainnet: {
+      key: "mainnet",
+      label: "Mainnet (gnoland-1)",
+      chainId: "gnoland-1",
+      rpcUrl: "https://rpc.gno.land:443",
+      gnoweb: "https://gno.land",
+      realmPath: "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/pulse_badges",
+    },
+    onyx: {
+      key: "onyx",
+      label: "Onyx (onyx-1)",
+      chainId: "onyx-1",
+      rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
+      gnoweb: "https://onyx.testnets.gno.land",
+      realmPath: "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/pulse_badges",
+    },
+  };
+
+  const MODE_KEY = "idox_ui_mode";
+  const NET_KEY = "idox_pulse_net";
+
+  function getMode() {
+    const v = localStorage.getItem(MODE_KEY);
+    return v === "dev" ? "dev" : "simple";
+  }
+
+  function setMode(mode) {
+    const next = mode === "dev" ? "dev" : "simple";
+    document.documentElement.setAttribute("data-ui", next);
+    localStorage.setItem(MODE_KEY, next);
+    document.querySelectorAll("[data-ui-mode]").forEach((el) => {
+      const active = el.getAttribute("data-ui-mode") === next;
+      el.classList.toggle("active", active);
+      el.setAttribute("aria-pressed", String(active));
+    });
+    syncDevInspector();
+  }
+
+  function getNetKey() {
+    const v = localStorage.getItem(NET_KEY);
+    return v === "onyx" ? "onyx" : "mainnet";
+  }
+
+  function applyNet(netKey) {
+    const cfg = NETS[netKey] || NETS.mainnet;
+    localStorage.setItem(NET_KEY, cfg.key);
+    if (window.PULSE_CFG) {
+      window.PULSE_CFG.chainId = cfg.chainId;
+      window.PULSE_CFG.rpcUrl = cfg.rpcUrl;
+      window.PULSE_CFG.realmPath = cfg.realmPath;
+    }
+    const sel = document.getElementById("pulseNetSelect");
+    if (sel && sel.value !== cfg.key) sel.value = cfg.key;
+    const status = document.getElementById("pulseBadgeStatus");
+    if (status && status.textContent.includes("GRC721")) {
+      status.textContent = status.textContent.replace(/GRC721 · [^·]+/, `GRC721 · ${cfg.chainId}`);
+    }
+    syncDevInspector();
+  }
+
+  function wireHeaderToggle() {
+    const candidates = Array.from(document.querySelectorAll("button, [role='tab']"));
+    const simpleBtn = candidates.find((b) => b.textContent.trim() === "Simple");
+    const devBtn = candidates.find((b) => b.textContent.trim() === "Dev");
+    if (simpleBtn) {
+      simpleBtn.setAttribute("data-ui-mode", "simple");
+      simpleBtn.addEventListener("click", () => setMode("simple"));
+    }
+    if (devBtn) {
+      devBtn.setAttribute("data-ui-mode", "dev");
+      devBtn.addEventListener("click", () => setMode("dev"));
+    }
+  }
+
+  function ensureNetControls() {
+    const card = document.getElementById("pulseBadgeCard");
+    if (!card) return;
+
+    if (!document.getElementById("pulseNetSelect")) {
+      const actions = card.querySelector("div > div:last-child") || card;
+      const sel = document.createElement("select");
+      sel.id = "pulseNetSelect";
+      sel.setAttribute("aria-label", "Pulse Badge Network");
+      sel.style.cssText =
+        "padding:.42rem .65rem;border-radius:8px;border:1px solid #395045;background:#1b2520;color:#eef2ef;font-size:.82rem;cursor:pointer;";
+      sel.innerHTML = `
+        <option value="mainnet">Mainnet (gnoland-1)</option>
+        <option value="onyx">Onyx (onyx-1)</option>
+      `;
+      sel.addEventListener("change", () => {
+        applyNet(sel.value);
+        const refresh = document.getElementById("pulseRefreshBtn");
+        if (refresh) refresh.click();
+      });
+      actions.prepend(sel);
+    }
+
+    if (!document.getElementById("pulseDevInspector")) {
+      const box = document.createElement("div");
+      box.id = "pulseDevInspector";
+      box.className = "pulse-dev-box dev-only";
+      card.appendChild(box);
+    }
+  }
+
+  async function syncDevInspector() {
+    const box = document.getElementById("pulseDevInspector");
+    if (!box || getMode() !== "dev") return;
+    const cfg = NETS[getNetKey()];
+    box.textContent = `Checking ${cfg.chainId} (${cfg.rpcUrl}) ...`;
+    try {
+      const data = btoa(cfg.realmPath);
+      const res = await fetch(cfg.rpcUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "abci_query",
+          params: { path: "vm/qpkgmeta_json", data },
+        }),
+      });
+      const json = await res.json();
+      const raw = json?.result?.response?.ResponseBase?.Data || json?.result?.response?.Data || "";
+      const meta = raw ? atob(raw) : JSON.stringify(json?.result?.response || json);
+      box.textContent = [
+        `network: ${cfg.chainId}`,
+        `rpc:     ${cfg.rpcUrl}`,
+        `realm:   ${cfg.realmPath}`,
+        `relay:   https://relay.idox.studio`,
+        `meta:    ${meta}`,
+      ].join("\n");
+    } catch (err) {
+      box.textContent = `network: ${cfg.chainId}\nrpc:     ${cfg.rpcUrl}\nerror:   ${err?.message || err}`;
+    }
+  }
+
+  function init() {
+    wireHeaderToggle();
+    ensureNetControls();
+    setMode(getMode());
+    applyNet(getNetKey());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
 </body>
 </html>
