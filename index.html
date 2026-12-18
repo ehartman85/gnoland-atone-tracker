@@ -4568,8 +4568,10 @@
 <script id="pulse-boards-ui">
 (function () {
   const RELAY = "http://127.0.0.1:8092";
+  const PROFILE_PKG = "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/idox_profile_v2";
   let activeTopic = "ibc";
   let topicsCache = [];
+  let currentMember = null;
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -4580,12 +4582,19 @@
     el.style.color = err ? "#b91c1c" : "#1d3c2e";
   };
 
+  function makeSessionKey() {
+    const bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    return "sess-" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  }
+
   function injectStyles() {
     if ($("cp-boards-css")) return;
     const st = document.createElement("style");
     st.id = "cp-boards-css";
     st.textContent = `
-      .cp-wrap{max-width:1180px;margin:28px auto;padding:20px;background:#fffdf9;border:1px solid #e2ddd3;border-radius:18px;font-family:system-ui,-apple-system,sans-serif;color:#14261e}
+      .cp-hidden-by-boards{display:none!important}
+      .cp-wrap{max-width:1180px;margin:20px auto;padding:22px;background:#fffdf9;border:1px solid #e2ddd3;border-radius:18px;font-family:system-ui,-apple-system,sans-serif;color:#14261e}
       .cp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e2ddd3;padding-bottom:14px;margin-bottom:16px}
       .cp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
       .cp-grid{display:grid;grid-template-columns:270px 1fr;gap:18px}
@@ -4595,9 +4604,10 @@
       .cp-topic:hover{background:#eef4f0}
       .cp-topic.active{background:#1d3c2e;color:#fff}
       .cp-inp{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid #cbd5d0;background:#fff;font-size:12px;margin-bottom:8px}
-      .cp-btn{padding:8px 13px;border-radius:10px;border:none;background:#1d3c2e;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+      .cp-btn{padding:8px 13px;border-radius:10px;border:none;background:#1d3c2e;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
       .cp-btn.sec{background:#e7f0eb;color:#1d3c2e;border:1px solid #cbd5d0}
-      .cp-nfts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      .cp-btn.adena{background:#14261e;color:#a7f3d0;border:1px solid #1d3c2e}
+      .cp-nfts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
       .cp-nft-slot{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#fff;border:1px solid #dce5e0;font-size:11px}
       .cp-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid #dce5e0;background:#f7faf8}
       .cp-avatar svg{width:100%;height:100%;display:block}
@@ -4608,6 +4618,56 @@
     document.head.appendChild(st);
   }
 
+  async function callProfileContract(func, args, memo) {
+    if (!window.adena) throw new Error("Adena Wallet not detected. Install adena.app first.");
+    const acc = await window.adena.GetAccount();
+    const caller = acc?.data?.address || ($("cp-addr")?.value || "").trim();
+    if (!caller) throw new Error("Connect Adena Wallet first.");
+    const res = await window.adena.DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller, send: "", pkg_path: PROFILE_PKG, func, args } }],
+      gasFee: 100000, gasWanted: 10000000, memo
+    });
+    if (res?.status === "failure") throw new Error(res?.message || "Transaction rejected");
+    return { caller, res };
+  }
+
+  async function connectAdena() {
+    if (!window.adena) return note("Adena Wallet extension not detected (adena.app).", true);
+    try {
+      await window.adena.AddEstablish("IDOX Community Pulse");
+      const acc = await window.adena.GetAccount();
+      const addr = acc?.data?.address || "";
+      if (!addr) return note("Could not read Adena account.", true);
+      $("cp-addr").value = addr;
+      localStorage.setItem("cp_addr", addr);
+      $("cp-adena-btn").textContent = "Adena: " + addr.slice(0, 8) + "…" + addr.slice(-4);
+      note("Adena connected. Checking your Member Pass NFT on Onyx...", false);
+      await loadMember();
+    } catch (e) { note("Adena error: " + (e?.message || e), true); }
+  }
+
+  async function claimOrBindPass() {
+    const handle = ($("cp-handle")?.value || "").trim();
+    const newSess = makeSessionKey();
+    try {
+      if (currentMember) {
+        note("Sign in Adena to bind this browser session to your Member Pass...", false);
+        await callProfileContract("RotateSessionKey", [newSess], "IDOX Pulse: Bind Browser Session");
+        $("cp-sess").value = newSess;
+        localStorage.setItem("cp_sess", newSess);
+        note("Session key rotated on-chain! Waiting for Onyx block...", false);
+      } else {
+        if (handle.length < 2) return note("Enter a handle (2–24 chars) to claim your Soulbound Pass NFT.", true);
+        note("Sign in Adena to mint your Soulbound Member Pass NFT on Onyx...", false);
+        await callProfileContract("ClaimMemberPass", [handle, newSess], "IDOX Pulse: Claim Member Pass NFT");
+        $("cp-sess").value = newSess;
+        localStorage.setItem("cp_sess", newSess);
+        note("Member Pass NFT minted to your Adena wallet! Refreshing...", false);
+      }
+      setTimeout(() => { loadMember(); loadThreads(); }, 3500);
+    } catch (e) { note(e?.message || String(e), true); }
+  }
+
   async function loadMember() {
     const addr = ($("cp-addr")?.value || "").trim();
     if (!addr) return;
@@ -4615,10 +4675,18 @@
     try {
       const r = await fetch(`${RELAY}/api/member/${encodeURIComponent(addr)}`);
       const j = await r.json();
-      if (!r.ok) { $("cp-pass-lbl").textContent = j.error || "Sign in to load pass"; return; }
+      if (!r.ok) {
+        currentMember = null;
+        $("cp-pass-svg").innerHTML = "";
+        $("cp-pass-lbl").innerHTML = `<strong>No Pass Yet</strong><br>Claim NFT via Adena`;
+        $("cp-claim-row").style.display = "flex";
+        $("cp-claim-btn").textContent = "Sign & Mint Pass NFT";
+        return;
+      }
       const m = j.member || {};
+      currentMember = m;
       $("cp-pass-svg").innerHTML = j.svg || "";
-      $("cp-pass-lbl").innerHTML = `<strong>${esc(m.handle)}</strong><br>Stage ${m.stage} (${esc(m.stage_name)})${m.doxxed ? " · Doxxed Glow" : ""}`;
+      $("cp-pass-lbl").innerHTML = `<strong>${esc(m.handle)}</strong><br>Stage${m.stage} (${esc(m.stage_name)})${m.doxxed ? " · Doxxed Glow" : ""}`;
       $("cp-badge-svg").innerHTML = j.pulse_badge_svg || "";
       $("cp-badge-lbl").innerHTML = `<strong>Pulse Badge</strong><br>${esc(j.pulse_badge_type).toUpperCase()}`;
       if (j.gnomail_gnome_nft) {
@@ -4628,13 +4696,17 @@
         $("cp-gnomail-svg").innerHTML = "";
         $("cp-gnomail-lbl").innerHTML = `<strong>GnoMail NFT</strong><br>Separate (Verify GnoMail)`;
       }
+      const localSess = ($("cp-sess")?.value || "").trim();
+      const matched = localSess && m.session_pub_key === localSess;
+      $("cp-claim-row").style.display = matched ? "none" : "flex";
+      $("cp-handle").style.display = "none";
+      $("cp-claim-btn").textContent = "Authorize This Browser (Adena)";
     } catch { $("cp-pass-lbl").textContent = "Relay offline (:8092)"; }
   }
-
   async function setBadge(choice) {
     const author = ($("cp-addr")?.value || "").trim();
     const session_key = ($("cp-sess")?.value || "").trim();
-    if (!author || !session_key) return note("Enter wallet & session key first.", true);
+    if (!author || !session_key) return note("Connect Adena & authorize your session first.", true);
     localStorage.setItem("cp_sess", session_key);
     const r = await fetch(`${RELAY}/api/badge`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -4643,8 +4715,7 @@
     const j = await r.json();
     if (!r.ok) return note(j.error || "Badge update failed", true);
     note(`Pulse badge set to ${j.badge.toUpperCase()}!`, false);
-    loadMember();
-    loadThreads();
+    loadMember(); loadThreads();
   }
 
   async function loadTopics() {
@@ -4686,11 +4757,9 @@
       const list = (await r.json()).threads || [];
       $("cp-threads").innerHTML = list.length ? list.map(t => `
         <div class="cp-thread">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <div style="display:flex;align-items:center;gap:8px">
-              <img src="${RELAY}/api/badge-svg?addr=${encodeURIComponent(t.author)}" alt="" style="width:32px;height:32px;border-radius:50%;border:1px solid #cbd5d0"/>
-              <div><strong style="font-size:14px">#${t.id} ${esc(t.title)}</strong><div style="font-size:11px;color:#5b7266">by ${esc(t.handle)}</div></div>
-            </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <img src="${RELAY}/api/badge-svg?addr=${encodeURIComponent(t.author)}" alt="" style="width:32px;height:32px;border-radius:50%;border:1px solid #cbd5d0"/>
+            <div><strong style="font-size:14px">#${t.id} ${esc(t.title)}</strong><div style="font-size:11px;color:#5b7266">by ${esc(t.handle)}</div></div>
           </div>
           <p style="font-size:13px;margin:8px 0">${esc(t.body)}</p>
           <div class="cp-mem"><strong>Memory:</strong> ${esc(t.summary)}</div>
@@ -4715,7 +4784,7 @@
   window.__cpReply = async (tid) => {
     const i = $(`cp-r-${tid}`), body = (i?.value || "").trim();
     const author = ($("cp-addr")?.value || "").trim(), session_key = ($("cp-sess")?.value || "").trim();
-    if (!body || !author || !session_key) return note("Wallet, session key, and reply required.", true);
+    if (!body || !author || !session_key) return note("Connect Adena & enter a reply.", true);
     const r = await fetch(`${RELAY}/api/reply`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ thread_id: tid, parent_id: Number(i.dataset.parentId || 0), author, session_key, body })
@@ -4724,9 +4793,44 @@
     else note((await r.json()).error || "Reply failed", true);
   };
 
+  function wireTopTab(rootEl) {
+    const btns = Array.from(document.querySelectorAll("button, a"));
+    const refBtn = btns.find(b => /Mint PHOTON|Ecosystem Blogs|Block Explorer/i.test(b.textContent || "") && b.parentElement);
+    if (!refBtn) return;
+
+    const nav = refBtn.parentElement;
+    const siblingBtns = Array.from(nav.children).filter(c => c.tagName === "BUTTON" || c.tagName === "A");
+    const tabBtn = document.createElement("button");
+    tabBtn.id = "cp-top-tab-btn";
+    tabBtn.type = "button";
+    tabBtn.className = refBtn.className.replace(/active/g, "").trim();
+    tabBtn.textContent = "Topic Boards";
+    nav.appendChild(tabBtn);
+
+    const mainEl = document.querySelector("main") || document.body;
+    mainEl.prepend(rootEl);
+    rootEl.style.display = "none";
+
+    const getOtherPanels = () => Array.from(mainEl.children).filter(el => el !== rootEl && !el.contains(nav) && el.tagName !== "SCRIPT" && el.tagName !== "STYLE");
+
+    tabBtn.addEventListener("click", () => {
+      siblingBtns.forEach(b => b.classList.remove("active"));
+      tabBtn.classList.add("active");
+      getOtherPanels().forEach(p => p.classList.add("cp-hidden-by-boards"));
+      rootEl.style.display = "block";
+      loadMember(); loadTopics(); loadThreads();
+    });
+
+    siblingBtns.forEach(b => b.addEventListener("click", () => {
+      tabBtn.classList.remove("active");
+      rootEl.style.display = "none";
+      getOtherPanels().forEach(p => p.classList.remove("cp-hidden-by-boards"));
+    }));
+  }
+
   function mount() {
     injectStyles();
-    const host = $("pulse-boards-root") || document.body;
+    const root = $("pulse-boards-root") || document.body;
     if ($("cp-boards-app")) return;
     const box = document.createElement("section");
     box.id = "cp-boards-app";
@@ -4735,8 +4839,8 @@
       <div class="cp-head">
         <div>
           <span class="cp-pill">UNOFFICIAL · OFF-CHAIN COMMUNITY PULSE</span>
-          <h2 style="margin:6px 0 2px;font-size:20px">Community Pulse Topic Threads</h2>
-          <div style="font-size:12px;color:#5b7266">Sign in once with your evolving Member Pass. Pick a unique Gnome ("Gnot 4 work") or ATONE badge — or roll with the default Badger.</div>
+          <h2 style="margin:6px 0 2px;font-size:20px">Community Pulse Topic Boards</h2>
+          <div style="font-size:12px;color:#5b7266">Connect Adena to claim &amp; store your Soulbound Member Pass NFT, pick a unique Gnome ("Gnot 4 work") or ATONE badge (Badger default), and chat zero-gas.</div>
         </div>
         <div class="cp-nfts">
           <div class="cp-nft-slot"><div id="cp-pass-svg" class="cp-avatar"></div><div id="cp-pass-lbl">Member Pass</div></div>
@@ -4746,10 +4850,16 @@
       </div>
 
       <div class="cp-card" style="margin-bottom:16px">
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
-          <input id="cp-addr" class="cp-inp" style="margin:0" placeholder="Wallet (g1...)" />
-          <input id="cp-sess" class="cp-inp" style="margin:0" placeholder="Session key (e.g. session-init-v1)" />
-          <button type="button" id="cp-signin" class="cp-btn">Load Pass</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button type="button" id="cp-adena-btn" class="cp-btn adena">Connect Adena Wallet</button>
+          <input id="cp-addr" class="cp-inp" style="margin:0;flex:1;min-width:210px" placeholder="Wallet (g1...)" />
+          <input id="cp-sess" class="cp-inp" style="margin:0;width:190px" placeholder="Session key" />
+          <button type="button" id="cp-signin" class="cp-btn sec">Refresh Pass</button>
+        </div>
+        <div id="cp-claim-row" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5d0">
+          <input id="cp-handle" class="cp-inp" style="margin:0;width:210px" placeholder="Pick a handle (for NFT mint)" />
+          <button type="button" id="cp-claim-btn" class="cp-btn">Sign &amp; Mint Pass NFT</button>
+          <span style="font-size:11px;color:#5b7266">Mints/binds directly to your Adena wallet on Onyx (onyx-1).</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
           <span style="font-size:12px;font-weight:600">Choose Pulse Badge:</span>
@@ -4782,10 +4892,13 @@
           <div id="cp-threads"></div>
         </div>
       </div>`;
-    host.appendChild(box);
+    root.appendChild(box);
+    wireTopTab(root);
 
     $("cp-addr").value = localStorage.getItem("cp_addr") || "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
     $("cp-sess").value = localStorage.getItem("cp_sess") || "session-init-v1";
+    $("cp-adena-btn").onclick = connectAdena;
+    $("cp-claim-btn").onclick = claimOrBindPass;
     $("cp-signin").onclick = () => { loadMember(); loadTopics(); loadThreads(); };
     $("cp-b-gnome").onclick = () => setBadge("gnome");
     $("cp-b-atone").onclick = () => setBadge("atone");
