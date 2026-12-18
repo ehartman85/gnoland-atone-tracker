@@ -5007,10 +5007,26 @@
     transfersEnabled: false,
   };
 
+
+  function syncPulseCardVisibility() {
+    const card = document.getElementById("pulseBadgeCard");
+    if (!card) return;
+    const chatterPane = document.querySelector("#community-chatter, #chatter-panel, #tab-chatter, [data-panel='chatter']");
+    if (chatterPane) {
+      const hidden = chatterPane.classList.contains("hidden") || getComputedStyle(chatterPane).display === "none";
+      card.style.display = hidden ? "none" : "block";
+      return;
+    }
+    const activeTab = document.querySelector(".tab-btn.active, .nav-btn.active, [aria-selected='true'], .pill.active");
+    const label = (activeTab?.textContent || "").toLowerCase();
+    card.style.display = label.includes("chatter") ? "block" : "none";
+  }
+
   function ensurePanel() {
     if (document.getElementById("pulseBadgeCard")) return;
     const host =
-      document.querySelector("#community-chatter, #chatter-panel, [data-tab='chatter'], main") ||
+      document.querySelector("#community-chatter, #chatter-panel, [data-tab='chatter'], #tab-chatter, [id*='chatter']") ||
+      document.querySelector("main") ||
       document.body;
 
     const card = document.createElement("section");
@@ -5020,7 +5036,7 @@
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
         <div>
-          <strong style="font-size:1rem;">Pulse Badge (GRC721 · onyx-1)</strong>
+          <strong style="font-size:1rem;">Pulse Badge (GRC721 · gnoland-1)</strong>
           <div id="pulseBadgeStatus" style="font-size:.85rem;color:#9fb0a6;margin-top:.2rem;">
             Connect Adena to preview your default Badger or check your locked mint.
           </div>
@@ -5057,6 +5073,7 @@
       </div>
     `;
     host.prepend(card);
+    syncPulseCardVisibility();
 
     card.querySelectorAll(".pulse-kind-btn").forEach((btn) => {
       btn.style.cssText =
@@ -5204,6 +5221,13 @@
       logEl.textContent = `Error: ${err?.message || err}`;
     }
   }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, [role='tab']")) {
+      setTimeout(syncPulseCardVisibility, 0);
+    }
+  });
+  window.addEventListener("hashchange", syncPulseCardVisibility);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ensurePanel);
