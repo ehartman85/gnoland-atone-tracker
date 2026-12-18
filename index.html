@@ -4563,5 +4563,266 @@
       });
     })();
   </script>
+<!-- PULSE-BOARDS-START -->
+<div id="pulse-boards-root"></div>
+<script id="pulse-boards-ui">
+(function () {
+  const RELAY = "http://127.0.0.1:8092";
+  let activeTopic = "ibc";
+  let topicsCache = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const note = (msg, err) => {
+    const el = $("cp-note");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = err ? "#b91c1c" : "#1d3c2e";
+  };
+
+  function injectStyles() {
+    if ($("cp-boards-css")) return;
+    const st = document.createElement("style");
+    st.id = "cp-boards-css";
+    st.textContent = `
+      .cp-wrap{max-width:1180px;margin:28px auto;padding:20px;background:#fffdf9;border:1px solid #e2ddd3;border-radius:18px;font-family:system-ui,-apple-system,sans-serif;color:#14261e}
+      .cp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e2ddd3;padding-bottom:14px;margin-bottom:16px}
+      .cp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+      .cp-grid{display:grid;grid-template-columns:270px 1fr;gap:18px}
+      @media(max-width:860px){.cp-grid{grid-template-columns:1fr}}
+      .cp-card{background:#f7faf8;border:1px solid #dce5e0;border-radius:14px;padding:14px}
+      .cp-topic{width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#14261e;margin-bottom:6px}
+      .cp-topic:hover{background:#eef4f0}
+      .cp-topic.active{background:#1d3c2e;color:#fff}
+      .cp-inp{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid #cbd5d0;background:#fff;font-size:12px;margin-bottom:8px}
+      .cp-btn{padding:8px 13px;border-radius:10px;border:none;background:#1d3c2e;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+      .cp-btn.sec{background:#e7f0eb;color:#1d3c2e;border:1px solid #cbd5d0}
+      .cp-nfts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      .cp-nft-slot{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#fff;border:1px solid #dce5e0;font-size:11px}
+      .cp-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid #dce5e0;background:#f7faf8}
+      .cp-avatar svg{width:100%;height:100%;display:block}
+      .cp-thread{background:#fff;border:1px solid #dce5e0;border-radius:12px;padding:14px;margin-bottom:12px}
+      .cp-mem{background:#e7f0eb;color:#1d3c2e;padding:6px 10px;border-radius:8px;font-size:11px;margin:8px 0}
+      .cp-rep{margin-top:8px;padding:8px 10px;border-left:2px solid #cbd5d0;background:#f7faf8;border-radius:0 8px 8px 0;font-size:12px}
+    `;
+    document.head.appendChild(st);
+  }
+
+  async function loadMember() {
+    const addr = ($("cp-addr")?.value || "").trim();
+    if (!addr) return;
+    localStorage.setItem("cp_addr", addr);
+    try {
+      const r = await fetch(`${RELAY}/api/member/${encodeURIComponent(addr)}`);
+      const j = await r.json();
+      if (!r.ok) { $("cp-pass-lbl").textContent = j.error || "Sign in to load pass"; return; }
+      const m = j.member || {};
+      $("cp-pass-svg").innerHTML = j.svg || "";
+      $("cp-pass-lbl").innerHTML = `<strong>${esc(m.handle)}</strong><br>Stage ${m.stage} (${esc(m.stage_name)})${m.doxxed ? " · Doxxed Glow" : ""}`;
+      $("cp-badge-svg").innerHTML = j.pulse_badge_svg || "";
+      $("cp-badge-lbl").innerHTML = `<strong>Pulse Badge</strong><br>${esc(j.pulse_badge_type).toUpperCase()}`;
+      if (j.gnomail_gnome_nft) {
+        $("cp-gnomail-svg").innerHTML = j.gnomail_gnome_nft;
+        $("cp-gnomail-lbl").innerHTML = `<strong>GnoMail NFT</strong><br>Glowing #${m.gnome_mint_id}/420`;
+      } else {
+        $("cp-gnomail-svg").innerHTML = "";
+        $("cp-gnomail-lbl").innerHTML = `<strong>GnoMail NFT</strong><br>Separate (Verify GnoMail)`;
+      }
+    } catch { $("cp-pass-lbl").textContent = "Relay offline (:8092)"; }
+  }
+
+  async function setBadge(choice) {
+    const author = ($("cp-addr")?.value || "").trim();
+    const session_key = ($("cp-sess")?.value || "").trim();
+    if (!author || !session_key) return note("Enter wallet & session key first.", true);
+    localStorage.setItem("cp_sess", session_key);
+    const r = await fetch(`${RELAY}/api/badge`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ author, session_key, badge: choice })
+    });
+    const j = await r.json();
+    if (!r.ok) return note(j.error || "Badge update failed", true);
+    note(`Pulse badge set to ${j.badge.toUpperCase()}!`, false);
+    loadMember();
+    loadThreads();
+  }
+
+  async function loadTopics() {
+    try {
+      const r = await fetch(`${RELAY}/api/topics`);
+      topicsCache = (await r.json()).topics || [];
+      if (topicsCache.length && !topicsCache.some(t => t.slug === activeTopic)) activeTopic = topicsCache[0].slug;
+      $("cp-topics").innerHTML = topicsCache.map(tp => `
+        <button type="button" class="cp-topic ${tp.slug === activeTopic ? "active" : ""}" onclick="window.__cpPickTopic('${esc(tp.slug)}')">
+          <span>${esc(tp.name)}</span>
+          <span style="font-size:11px;opacity:.8">${tp.thread_count}</span>
+        </button>`).join("");
+      const cur = topicsCache.find(t => t.slug === activeTopic);
+      if (cur) {
+        $("cp-cur-title").textContent = cur.name;
+        $("cp-cur-desc").textContent = cur.description || "Community Pulse discussion topic";
+      }
+    } catch { $("cp-topics").textContent = "Start idox-relay on :8092"; }
+  }
+
+  function renderReplies(tid, replies, parentId = 0, depth = 0) {
+    return (replies || []).filter(r => (r.parent_id || 0) === parentId).map(rp => `
+      <div class="cp-rep" style="margin-left:${depth * 14}px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <img src="${RELAY}/api/badge-svg?addr=${encodeURIComponent(rp.author)}" alt="" style="width:22px;height:22px;border-radius:50%;border:1px solid #cbd5d0"/>
+            <strong>${esc(rp.handle)}</strong>
+          </div>
+          <button type="button" onclick="window.__cpSetParent(${tid},${rp.id},'${esc(rp.handle)}')" style="border:none;background:none;color:#1d3c2e;font-size:11px;text-decoration:underline;cursor:pointer">Thread reply</button>
+        </div>
+        <div style="margin-top:4px;color:#334e41">${esc(rp.body)}</div>
+        ${renderReplies(tid, replies, rp.id, depth + 1)}
+      </div>`).join("");
+  }
+
+  async function loadThreads() {
+    try {
+      const r = await fetch(`${RELAY}/api/boards?board=${encodeURIComponent(activeTopic)}`);
+      const list = (await r.json()).threads || [];
+      $("cp-threads").innerHTML = list.length ? list.map(t => `
+        <div class="cp-thread">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <img src="${RELAY}/api/badge-svg?addr=${encodeURIComponent(t.author)}" alt="" style="width:32px;height:32px;border-radius:50%;border:1px solid #cbd5d0"/>
+              <div><strong style="font-size:14px">#${t.id} ${esc(t.title)}</strong><div style="font-size:11px;color:#5b7266">by ${esc(t.handle)}</div></div>
+            </div>
+          </div>
+          <p style="font-size:13px;margin:8px 0">${esc(t.body)}</p>
+          <div class="cp-mem"><strong>Memory:</strong> ${esc(t.summary)}</div>
+          ${renderReplies(t.id, t.replies, 0, 0)}
+          <div id="cp-pt-${t.id}" style="display:none;font-size:11px;margin-top:8px;color:#1d3c2e">Replying to <strong id="cp-pt-lbl-${t.id}"></strong> · <a href="#" onclick="event.preventDefault();window.__cpClrParent(${t.id})">Reset</a></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <input id="cp-r-${t.id}" class="cp-inp" style="margin:0" placeholder="Write a zero-gas reply..." />
+            <button type="button" class="cp-btn" onclick="window.__cpReply(${t.id})">Reply</button>
+          </div>
+        </div>`).join("") : '<div class="cp-card" style="font-size:12px;color:#5b7266">No threads in this topic yet. Start the first one above!</div>';
+    } catch { $("cp-threads").textContent = "Relay offline (:8092)."; }
+  }
+
+  window.__cpPickTopic = (slug) => { activeTopic = slug; loadTopics(); loadThreads(); };
+  window.__cpSetParent = (tid, pid, handle) => {
+    const i = $(`cp-r-${tid}`); i.dataset.parentId = String(pid);
+    $(`cp-pt-${tid}`).style.display = "block"; $(`cp-pt-lbl-${tid}`).textContent = `@${handle} (#${pid})`; i.focus();
+  };
+  window.__cpClrParent = (tid) => {
+    const i = $(`cp-r-${tid}`); delete i.dataset.parentId; $(`cp-pt-${tid}`).style.display = "none";
+  };
+  window.__cpReply = async (tid) => {
+    const i = $(`cp-r-${tid}`), body = (i?.value || "").trim();
+    const author = ($("cp-addr")?.value || "").trim(), session_key = ($("cp-sess")?.value || "").trim();
+    if (!body || !author || !session_key) return note("Wallet, session key, and reply required.", true);
+    const r = await fetch(`${RELAY}/api/reply`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: tid, parent_id: Number(i.dataset.parentId || 0), author, session_key, body })
+    });
+    if (r.ok) { i.value = ""; window.__cpClrParent(tid); note("Reply posted (0 gas).", false); loadThreads(); loadTopics(); }
+    else note((await r.json()).error || "Reply failed", true);
+  };
+
+  function mount() {
+    injectStyles();
+    const host = $("pulse-boards-root") || document.body;
+    if ($("cp-boards-app")) return;
+    const box = document.createElement("section");
+    box.id = "cp-boards-app";
+    box.className = "cp-wrap";
+    box.innerHTML = `
+      <div class="cp-head">
+        <div>
+          <span class="cp-pill">UNOFFICIAL · OFF-CHAIN COMMUNITY PULSE</span>
+          <h2 style="margin:6px 0 2px;font-size:20px">Community Pulse Topic Threads</h2>
+          <div style="font-size:12px;color:#5b7266">Sign in once with your evolving Member Pass. Pick a unique Gnome ("Gnot 4 work") or ATONE badge — or roll with the default Badger.</div>
+        </div>
+        <div class="cp-nfts">
+          <div class="cp-nft-slot"><div id="cp-pass-svg" class="cp-avatar"></div><div id="cp-pass-lbl">Member Pass</div></div>
+          <div class="cp-nft-slot"><div id="cp-badge-svg" class="cp-avatar"></div><div id="cp-badge-lbl">Pulse Badge</div></div>
+          <div class="cp-nft-slot"><div id="cp-gnomail-svg" class="cp-avatar" style="background:#183126"></div><div id="cp-gnomail-lbl">GnoMail NFT<br>Separate</div></div>
+        </div>
+      </div>
+
+      <div class="cp-card" style="margin-bottom:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
+          <input id="cp-addr" class="cp-inp" style="margin:0" placeholder="Wallet (g1...)" />
+          <input id="cp-sess" class="cp-inp" style="margin:0" placeholder="Session key (e.g. session-init-v1)" />
+          <button type="button" id="cp-signin" class="cp-btn">Load Pass</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+          <span style="font-size:12px;font-weight:600">Choose Pulse Badge:</span>
+          <button type="button" id="cp-b-gnome" class="cp-btn sec">Gnome ("Gnot 4 work")</button>
+          <button type="button" id="cp-b-atone" class="cp-btn sec">ATONE Badge</button>
+          <button type="button" id="cp-b-badger" class="cp-btn sec">Badger (Default)</button>
+          <span id="cp-note" style="font-size:12px;margin-left:auto"></span>
+        </div>
+      </div>
+
+      <div class="cp-grid">
+        <aside class="cp-card">
+          <strong style="font-size:13px;display:block;margin-bottom:8px">Ecosystem Topics</strong>
+          <div id="cp-topics"></div>
+          <hr style="border:none;border-top:1px solid #dce5e0;margin:12px 0"/>
+          <strong style="font-size:12px;display:block;margin-bottom:6px">+ Add Topic</strong>
+          <input id="cp-new-topic" class="cp-inp" placeholder="New topic name..." />
+          <input id="cp-new-desc" class="cp-inp" placeholder="Short description (optional)" />
+          <button type="button" id="cp-add-topic" class="cp-btn" style="width:100%">Add Topic</button>
+        </aside>
+
+        <div>
+          <div class="cp-card" style="margin-bottom:14px">
+            <h3 id="cp-cur-title" style="margin:0 0 2px;font-size:16px">IBC</h3>
+            <div id="cp-cur-desc" style="font-size:12px;color:#5b7266;margin-bottom:10px"></div>
+            <input id="cp-t-title" class="cp-inp" placeholder="Start a new thread in this topic..." />
+            <input id="cp-t-body" class="cp-inp" placeholder="Share your thoughts (0 gas)..." />
+            <button type="button" id="cp-t-post" class="cp-btn">Start Thread</button>
+          </div>
+          <div id="cp-threads"></div>
+        </div>
+      </div>`;
+    host.appendChild(box);
+
+    $("cp-addr").value = localStorage.getItem("cp_addr") || "g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne";
+    $("cp-sess").value = localStorage.getItem("cp_sess") || "session-init-v1";
+    $("cp-signin").onclick = () => { loadMember(); loadTopics(); loadThreads(); };
+    $("cp-b-gnome").onclick = () => setBadge("gnome");
+    $("cp-b-atone").onclick = () => setBadge("atone");
+    $("cp-b-badger").onclick = () => setBadge("badger");
+    $("cp-add-topic").onclick = async () => {
+      const name = $("cp-new-topic").value.trim(), description = $("cp-new-desc").value.trim();
+      const author = $("cp-addr").value.trim(), session_key = $("cp-sess").value.trim();
+      if (!name) return note("Enter a topic name.", true);
+      const r = await fetch(`${RELAY}/api/topics`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description, author, session_key })
+      });
+      const j = await r.json();
+      if (!r.ok) return note(j.error || "Could not add topic", true);
+      $("cp-new-topic").value = ""; $("cp-new-desc").value = "";
+      activeTopic = j.slug;
+      note(`Topic "${j.name}" added!`, false);
+      loadTopics(); loadThreads();
+    };
+    $("cp-t-post").onclick = async () => {
+      const payload = {
+        board: activeTopic, author: $("cp-addr").value.trim(),
+        sessionKey: $("cp-sess").value.trim(),
+        title: $("cp-t-title").value.trim(), body: $("cp-t-body").value.trim()
+      };
+      if (!payload.title || !payload.body) return note("Enter both a thread title and message.", true);
+      const r = await fetch(`${RELAY}/api/threads`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      if (r.ok) { $("cp-t-title").value = ""; $("cp-t-body").value = ""; note("Thread posted (0 gas).", false); loadTopics(); loadThreads(); }
+      else note((await r.json()).error || "Post failed", true);
+    };
+    loadMember(); loadTopics(); loadThreads();
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
+})();
+</script>
+<!-- PULSE-BOARDS-END -->
 </body>
 </html>
