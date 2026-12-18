@@ -4986,5 +4986,232 @@
 })();
 </script>
 <!-- PULSE-BOARDS-END -->
+<!-- PULSE_BADGES_ADENA_PATCH -->
+<script>
+(() => {
+  const PULSE_CFG = {
+    chainId: "onyx-1",
+    rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
+    realmPath: "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/pulse_badges",
+    gasFee: 1000000,
+    gasWanted: 10000000,
+  };
+
+  let selectedKind = "badger";
+  let walletState = {
+    address: "",
+    locked: false,
+    hasMinted: false,
+    tokenId: 0,
+    kind: "badger",
+    transfersEnabled: false,
+  };
+
+  function ensurePanel() {
+    if (document.getElementById("pulseBadgeCard")) return;
+    const host =
+      document.querySelector("#community-chatter, #chatter-panel, [data-tab='chatter'], main") ||
+      document.body;
+
+    const card = document.createElement("section");
+    card.id = "pulseBadgeCard";
+    card.style.cssText =
+      "margin:1rem 0;padding:1rem;border:1px solid #2d3f36;border-radius:12px;background:#121916;color:#eef2ef;";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:1rem;">Pulse Badge (GRC721 · onyx-1)</strong>
+          <div id="pulseBadgeStatus" style="font-size:.85rem;color:#9fb0a6;margin-top:.2rem;">
+            Connect Adena to preview your default Badger or check your locked mint.
+          </div>
+        </div>
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="pulseConnectBtn" style="padding:.45rem .8rem;border-radius:8px;border:0;background:#d97742;color:#111;font-weight:700;cursor:pointer;">
+            Connect Adena
+          </button>
+          <button type="button" id="pulseRefreshBtn" style="padding:.45rem .7rem;border-radius:8px;border:1px solid #395045;background:transparent;color:#eef2ef;cursor:pointer;">
+            Sync Chain
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1rem;align-items:center;margin-top:.9rem;flex-wrap:wrap;">
+        <img id="pulseBadgeImg" alt="Pulse Badge Preview" width="96" height="96"
+             style="border-radius:999px;border:2px solid #395045;background:#1b2520;" />
+        <div style="flex:1;min-width:240px;">
+          <div style="font-size:.82rem;color:#9fb0a6;margin-bottom:.45rem;">
+            One-time lifetime choice (defaults to <strong>Badger</strong> until locked):
+          </div>
+          <div id="pulseKindChoices" style="display:flex;gap:.45rem;flex-wrap:wrap;">
+            <button type="button" data-kind="badger" class="pulse-kind-btn">Badger (Default)</button>
+            <button type="button" data-kind="gnome" class="pulse-kind-btn">Gnome ("Gnot 4 work")</button>
+            <button type="button" data-kind="atone" class="pulse-kind-btn">ATONE Pulse</button>
+          </div>
+          <div style="margin-top:.65rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="pulseMintBtn" style="padding:.5rem .95rem;border-radius:8px;border:0;background:#2f855a;color:#fff;font-weight:700;cursor:pointer;">
+              Lock In One-Time Mint
+            </button>
+            <span id="pulseTxLog" style="font-size:.82rem;color:#cbd5e1;"></span>
+          </div>
+        </div>
+      </div>
+    `;
+    host.prepend(card);
+
+    card.querySelectorAll(".pulse-kind-btn").forEach((btn) => {
+      btn.style.cssText =
+        "padding:.38rem .7rem;border-radius:8px;border:1px solid #395045;background:#1b2520;color:#eef2ef;cursor:pointer;font-size:.84rem;";
+      btn.addEventListener("click", () => {
+        if (walletState.hasMinted) return;
+        selectedKind = btn.dataset.kind;
+        renderUI();
+      });
+    });
+
+    document.getElementById("pulseConnectBtn").addEventListener("click", connectAdena);
+    document.getElementById("pulseRefreshBtn").addEventListener("click", () => {
+      if (walletState.address) refreshWalletState(walletState.address);
+    });
+    document.getElementById("pulseMintBtn").addEventListener("click", mintPulseBadge);
+  }
+
+  async function qrender(route) {
+    const data = btoa(`${PULSE_CFG.realmPath}:${route}`);
+    const res = await fetch(PULSE_CFG.rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "abci_query",
+        params: { path: "vm/qrender", data },
+      }),
+    });
+    const json = await res.json();
+    const b64 = json?.result?.response?.ResponseBase?.Data || json?.result?.response?.Data || "";
+    return b64 ? atob(b64) : "";
+  }
+
+  async function refreshWalletState(addr) {
+    const raw = await qrender(`json/wallet/${addr}`);
+    try {
+      const parsed = JSON.parse(raw);
+      walletState = {
+        address: addr,
+        locked: Boolean(parsed.locked),
+        hasMinted: Boolean(parsed.has_minted),
+        tokenId: Number(parsed.token_id || 0),
+        kind: parsed.kind || "badger",
+        transfersEnabled: Boolean(parsed.transfers_enabled),
+      };
+      if (walletState.hasMinted) selectedKind = walletState.kind;
+    } catch {
+      walletState = { ...walletState, address: addr, hasMinted: false, locked: false, kind: "badger" };
+    }
+    renderUI();
+  }
+
+  function renderUI() {
+    const statusEl = document.getElementById("pulseBadgeStatus");
+    const imgEl = document.getElementById("pulseBadgeImg");
+    const mintBtn = document.getElementById("pulseMintBtn");
+    const activeKind = walletState.hasMinted ? walletState.kind : selectedKind;
+
+    if (walletState.address) {
+      imgEl.src = `data:image/svg+xml;utf8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#18221d"/><text x="60" y="66" text-anchor="middle" fill="#eef2ef" font-family="monospace" font-size="14">${activeKind.toUpperCase()}</text></svg>`
+      )}`;
+      // Fetch authoritative on-chain SVG whenever available
+      qrender(walletState.tokenId > 0 ? `svg/${walletState.tokenId}` : `svg/wallet/${walletState.address}`)
+        .then((svg) => {
+          if (svg && svg.includes("<svg")) {
+            imgEl.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+          }
+        })
+        .catch(() => {});
+    }
+
+    document.querySelectorAll(".pulse-kind-btn").forEach((btn) => {
+      const isSelected = btn.dataset.kind === activeKind;
+      btn.style.outline = isSelected ? "2px solid #d97742" : "none";
+      btn.disabled = walletState.hasMinted;
+      btn.style.opacity = walletState.hasMinted && !isSelected ? "0.45" : "1";
+    });
+
+    if (!walletState.address) {
+      statusEl.textContent = "Connect Adena to preview your default Badger or check your locked mint.";
+      mintBtn.disabled = true;
+      mintBtn.textContent = "Connect Adena First";
+      return;
+    }
+
+    if (walletState.hasMinted) {
+      statusEl.innerHTML = `Locked on-chain: <strong>${walletState.kind}</strong> (Token #${walletState.tokenId}) · Transfers: <strong>${walletState.transfersEnabled ? "Open" : "Soulbound"}</strong>`;
+      mintBtn.disabled = true;
+      mintBtn.textContent = "Lifetime Mint Locked";
+    } else {
+      statusEl.innerHTML = `Wallet <code>${walletState.address.slice(0, 12)}...</code> · Default <strong>Badger</strong> active until you lock in <strong>${selectedKind}</strong>.`;
+      mintBtn.disabled = false;
+      mintBtn.textContent = `Lock In One-Time Mint (${selectedKind})`;
+    }
+  }
+
+  async function connectAdena() {
+    const logEl = document.getElementById("pulseTxLog");
+    if (!window.adena) {
+      logEl.textContent = "Adena extension not found.";
+      return;
+    }
+    await window.adena.AddEstablish("IDOX Community Chatter");
+    if (window.adena.SwitchNetwork) {
+      try { await window.adena.SwitchNetwork(PULSE_CFG.chainId); } catch {}
+    }
+    const acct = await window.adena.GetAccount();
+    const addr = acct?.data?.address || "";
+    if (!addr) {
+      logEl.textContent = "No Adena account returned.";
+      return;
+    }
+    logEl.textContent = "";
+    await refreshWalletState(addr);
+  }
+
+  async function mintPulseBadge() {
+    const logEl = document.getElementById("pulseTxLog");
+    if (!window.adena || !walletState.address || walletState.hasMinted) return;
+    logEl.textContent = "Approve MintPulseBadge in Adena...";
+    try {
+      const res = await window.adena.DoContract({
+        messages: [{
+          type: "/vm.m_call",
+          value: {
+            caller: walletState.address,
+            send: "",
+            pkg_path: PULSE_CFG.realmPath,
+            func: "MintPulseBadge",
+            args: [selectedKind],
+          },
+        }],
+        gasFee: PULSE_CFG.gasFee,
+        gasWanted: PULSE_CFG.gasWanted,
+        memo: `MintPulseBadge:${selectedKind}`,
+      });
+      logEl.textContent = res?.status === "failure"
+        ? `Mint failed: ${res?.message || "rejected"}`
+        : "Minted! Syncing on-chain lock...";
+      setTimeout(() => refreshWalletState(walletState.address), 2500);
+    } catch (err) {
+      logEl.textContent = `Error: ${err?.message || err}`;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensurePanel);
+  } else {
+    ensurePanel();
+  }
+})();
+</script>
+
 </body>
 </html>
