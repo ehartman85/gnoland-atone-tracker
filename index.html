@@ -1331,6 +1331,7 @@
   }
 </style>
 
+<style id="pulse-lock-css">button[onclick*="setBadge"], button[onclick*="cpSetBadge"] { display: none !important; }</style>
 </head>
 <body>
 
@@ -4751,20 +4752,9 @@
   }
 
   async function setBadge(choice) {
-    const author = ($("cp-addr")?.value || "").trim();
-    const session_key = ($("cp-sess")?.value || "").trim();
-    if (!author || !session_key) return note("Connect Adena & authorize your session first.", true);
-    localStorage.setItem("cp_sess", session_key);
-    try {
-      const r = await fetch(`${RELAY}/api/badge`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ author, session_key, badge: choice })
-      });
-      const j = await r.json();
-      if (!r.ok) return note(j.error || "Badge update failed", true);
-      note(`Pulse badge set to ${j.badge.toUpperCase()}!`, false);
-      loadMember(); loadThreads();
-    } catch { note("Could not reach idox-relay on :8092.", true); }
+    note("Pulse Badges are 1-per-wallet on-chain NFTs. Lock in your mint in the Pulse Badge card.", false);
+    const card = document.getElementById("pulseBadgeStatus");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function renderTopicsList() {
@@ -5081,7 +5071,7 @@
           <button type="button" id="pulseConnectBtn" style="padding:.45rem .8rem;border-radius:8px;border:0;background:#d97742;color:#111;font-weight:700;cursor:pointer;">
             Connect Adena
           </button>
-          <button type="button" id="pulseRefreshBtn" style="padding:.45rem .7rem;border-radius:8px;border:1px solid #395045;background:transparent;color:#eef2ef;cursor:pointer;">
+          <button type="button" id="pulseRefreshBtn" style="display:none;padding:.45rem .7rem;border-radius:8px;border:1px solid #395045;background:transparent;color:#eef2ef;cursor:pointer;">
             Sync Chain
           </button>
         </div>
