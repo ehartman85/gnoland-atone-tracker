@@ -5735,23 +5735,30 @@
 <!-- SIMPLE-ONLY-LOCK-END -->
 <!-- GOVERNANCE-TAB-START -->
 <style>
-  /* 1. Single-row Masthead: Community Pulse (left) | Tabs (right) | Settings (far top-right) */
+  /* 1. Clean single-row Masthead — NO horizontal scrollbar */
   header .header-inner,
   header .masthead-inner,
   .site-header .container,
   header > div:last-child {
+    max-width: 1320px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     flex-wrap: nowrap !important;
-    gap: 14px !important;
+    gap: 12px !important;
     text-align: left !important;
   }
-  .brand, .masthead-brand, .site-brand, header h1, header .kicker {
+  .brand, .masthead-brand, .site-brand {
     text-align: left !important;
     align-items: flex-start !important;
     flex-shrink: 0 !important;
+  }
+  header h1, .brand h1, .masthead-brand h1, .site-title {
+    font-size: 1.4rem !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
   }
   .nav-tabs {
     display: inline-flex !important;
@@ -5759,38 +5766,44 @@
     flex-wrap: nowrap !important;
     gap: 2px !important;
     margin-left: auto !important;
-    padding: 4px !important;
-    max-width: 100%;
-    overflow-x: auto;
+    padding: 3px !important;
+    overflow: visible !important;
+    scrollbar-width: none !important;
   }
+  .nav-tabs::-webkit-scrollbar { display: none !important; }
   .nav-tab {
-    padding: 7px 11px !important;
-    font-size: 13px !important;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
   #settingsBtn, .settings-btn, button[aria-label*="Settings" i], button[title*="Settings" i] {
-    margin-left: 8px !important;
+    margin-left: 6px !important;
     flex-shrink: 0 !important;
-    align-self: center !important;
   }
-  @media (max-width: 1080px) {
+  @media (max-width: 1020px) {
     header .header-inner,
     header .masthead-inner,
     .site-header .container,
     header > div:last-child {
       flex-wrap: wrap !important;
     }
-    .nav-tabs { margin-left: 0 !important; }
+    .nav-tabs {
+      margin-left: 0 !important;
+      flex-wrap: wrap !important;
+    }
   }
 
-  /* 2. Editorial Governance Panel (forces visibility over Chatter's hide class) */
+  /* 2. Editorial Governance Panel (direct child of body — never clipped by <main>) */
   #tab-governance {
     display: none;
     max-width: 1140px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 4rem;
     color: inherit;
+    position: relative;
+    z-index: 5;
   }
   #tab-governance.gov-active {
     display: block !important;
@@ -5814,11 +5827,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  .gov-sub {
-    font-size: 0.84rem;
-    opacity: 0.72;
-    margin-top: 0.2rem;
-  }
+  .gov-sub { font-size: 0.84rem; opacity: 0.72; margin-top: 0.2rem; }
   .gov-wallets { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .gov-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.25rem; }
   .gov-pill {
@@ -5830,13 +5839,8 @@
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
   }
-  .gov-pill.active {
-    background: #1f5c44;
-    color: #fff;
-    border-color: #1f5c44;
-  }
+  .gov-pill.active { background: #1f5c44; color: #fff; border-color: #1f5c44; }
   .gov-btn {
     padding: 0.45rem 0.85rem;
     border-radius: 9px;
@@ -5851,7 +5855,6 @@
     align-items: center;
     gap: 0.35rem;
   }
-  .gov-btn:hover { filter: brightness(0.96); }
   .gov-btn.primary { background: #1f5c44; color: #fff; border-color: #1f5c44; }
   .gov-btn.photon { background: #b45309; color: #fff; border-color: #b45309; }
   .gov-btn.no { background: #991b1b; color: #fff; border-color: #991b1b; }
@@ -5864,11 +5867,7 @@
     gap: 0.5rem;
     margin-bottom: 0.75rem;
   }
-  .gov-section-head h3 {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-  }
+  .gov-section-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
   .gov-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -5949,7 +5948,6 @@
     <button class="gov-pill" data-gov-filter="idox">IDOX DAO-Station</button>
   </div>
 
-  <!-- 1. AtomOne x/gov -->
   <div class="gov-section" data-gov-sec="atomone">
     <div class="gov-section-head">
       <h3>⚛️ AtomOne x/gov <span id="govAtoneCount" class="gov-meta"></span></h3>
@@ -5962,7 +5960,6 @@
     <div id="govAtoneGrid" class="gov-grid"><div class="gov-meta">Loading AtomOne proposals…</div></div>
   </div>
 
-  <!-- 2. Gno.land GovDAO -->
   <div class="gov-section" data-gov-sec="govdao">
     <div class="gov-section-head">
       <h3>🌿 Gno.land GovDAO <span class="gov-meta">(gno.land/r/gov/dao)</span></h3>
@@ -5974,7 +5971,6 @@
     <div id="govDaoGrid" class="gov-grid"><div class="gov-meta">Loading GovDAO proposals via vm/qrender…</div></div>
   </div>
 
-  <!-- 3. IDOX DAO-Station -->
   <div class="gov-section" data-gov-sec="idox">
     <div class="gov-section-head">
       <h3>🛡️ IDOX DAO-Station <span id="govIdoxRealmLbl" class="gov-meta"></span></h3>
@@ -6228,19 +6224,19 @@
     btn.textContent = "🏛️ Governance";
     firstTab.parentElement.appendChild(btn);
 
+    // Place #tab-governance directly in <body> right after <header> so <main> can never hide it
     const govSec = $("tab-governance");
-    const main = document.querySelector("main") || document.body;
-    main.appendChild(govSec);
+    const hdr = document.querySelector("header");
+    if (hdr && hdr.parentElement) hdr.insertAdjacentElement("afterend", govSec);
+    else document.body.appendChild(govSec);
 
     const openGov = () => {
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      Array.from(main.children).forEach(el => {
-        if (el !== govSec && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
-          el.classList.remove("active");
-          el.style.display = "none";
-        }
-      });
+      const mainEl = document.querySelector("main");
+      if (mainEl) mainEl.style.display = "none";
+      const chatterEl = document.getElementById("pulse-boards-root");
+      if (chatterEl) chatterEl.style.display = "none";
       govSec.classList.remove("cp-hidden-by-boards");
       govSec.classList.add("gov-active");
       govSec.style.display = "block";
@@ -6251,10 +6247,13 @@
       govSec.classList.remove("gov-active");
       govSec.style.display = "none";
       btn.classList.remove("active");
+      const mainEl = document.querySelector("main");
+      if (mainEl) mainEl.style.display = "";
+      const chatterEl = document.getElementById("pulse-boards-root");
+      if (chatterEl) chatterEl.style.display = "";
     };
 
     btn.addEventListener("click", openGov);
-    // Delegate click on any other .nav-tab (including dynamically added Community Chatter)
     firstTab.parentElement.addEventListener("click", (e) => {
       const t = e.target.closest(".nav-tab");
       if (t && t !== btn) closeGov();
@@ -6288,6 +6287,7 @@
 })();
 </script>
 <!-- GOVERNANCE-TAB-END -->
+
 
 
 </body>
