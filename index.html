@@ -1337,7 +1337,10 @@
   #cp-signin,
   #cp-b-gnome,
   #cp-b-atone,
-  #cp-b-badger { display: none !important; }
+  #cp-b-badger,
+  [data-view="simple"],
+  [data-view="dev"],
+  .dev-only { display: none !important; }
 </style>
 </head>
 <body>
@@ -5313,11 +5316,11 @@
 
   function getMode() {
     const v = localStorage.getItem(MODE_KEY);
-    return v === "dev" ? "dev" : "simple";
+    return "simple";
   }
 
   function setMode(mode) {
-    const next = mode === "dev" ? "dev" : "simple";
+    const next = "simple";
     document.documentElement.setAttribute("data-ui", next);
     localStorage.setItem(MODE_KEY, next);
     document.querySelectorAll("[data-ui-mode]").forEach((el) => {
@@ -5513,5 +5516,23 @@
 })();
 </script>
 <!-- PULSE-AVATAR-HYDRATOR-END -->
+<!-- SIMPLE-ONLY-LOCK-START -->
+<script id="simple-only-lock">
+(function () {
+  document.documentElement.setAttribute("data-ui", "simple");
+  function hideToggleWrapper() {
+    const devBtn = document.querySelector('[data-view="dev"]');
+    if (!devBtn || !devBtn.parentElement) return;
+    const kids = Array.from(devBtn.parentElement.children);
+    if (kids.length && kids.every(el => el.hasAttribute("data-view"))) {
+      devBtn.parentElement.style.display = "none";
+    }
+  }
+  document.readyState === "loading"
+    ? document.addEventListener("DOMContentLoaded", hideToggleWrapper)
+    : hideToggleWrapper();
+})();
+</script>
+<!-- SIMPLE-ONLY-LOCK-END -->
 </body>
 </html>
