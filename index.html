@@ -6243,20 +6243,28 @@
       if (!govSec.dataset.loaded) { govSec.dataset.loaded = "1"; loadAllGov(); }
     };
 
-    const closeGov = () => {
+    const closeGov = (targetBtn) => {
       govSec.classList.remove("gov-active");
       govSec.style.display = "none";
       btn.classList.remove("active");
       const mainEl = document.querySelector("main");
-      if (mainEl) mainEl.style.display = "";
       const chatterEl = document.getElementById("pulse-boards-root");
-      if (chatterEl) chatterEl.style.display = "";
+      const isChatter = targetBtn && targetBtn.id === "cp-top-tab-btn";
+      if (mainEl) {
+        mainEl.style.display = "";
+        if (!isChatter) mainEl.classList.remove("cp-hidden-by-chatter");
+      }
+      if (chatterEl && !isChatter) {
+        chatterEl.style.display = "none";
+        const cpBtn = document.getElementById("cp-top-tab-btn");
+        if (cpBtn) cpBtn.classList.remove("active");
+      }
     };
 
     btn.addEventListener("click", openGov);
     firstTab.parentElement.addEventListener("click", (e) => {
       const t = e.target.closest(".nav-tab");
-      if (t && t !== btn) closeGov();
+      if (t && t !== btn) closeGov(t);
     });
   }
 
