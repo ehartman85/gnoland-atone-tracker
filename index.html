@@ -1331,7 +1331,14 @@
   }
 </style>
 
-<style id="pulse-lock-css">button[onclick*="setBadge"], button[onclick*="cpSetBadge"] { display: none !important; }</style>
+<style id="pulse-lock-css">
+  button[onclick*="setBadge"],
+  button[onclick*="cpSetBadge"],
+  #cp-signin,
+  #cp-b-gnome,
+  #cp-b-atone,
+  #cp-b-badger { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -4932,7 +4939,7 @@
           <span style="font-size:11px;color:#5b7266">Mints/binds directly to your Adena wallet on Onyx (onyx-1).</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-          <span style="font-size:12px;font-weight:600">Choose Pulse Badge:</span>
+          <span style="display:none;font-size:12px;font-weight:600">Choose Pulse Badge:</span>
           <button type="button" id="cp-b-gnome" class="cp-btn sec">Gnome ("Gnot 4 work")</button>
           <button type="button" id="cp-b-atone" class="cp-btn sec">ATONE Badge</button>
           <button type="button" id="cp-b-badger" class="cp-btn sec">Badger (Default)</button>
@@ -5435,5 +5442,76 @@
 })();
 </script>
 
+<!-- PULSE-AVATAR-HYDRATOR-START -->
+<script id="pulse-avatar-hydrator">
+(function () {
+  const RPC = "https://rpc.gno.land:443";
+  const REALM = "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/pulse_badges";
+  const cache = new Map();
+
+  async function fetchOnChainSvg(addr) {
+    if (!addr || !addr.startsWith("g1")) return null;
+    if (cache.has(addr)) return cache.get(addr);
+    const p = (async () => {
+      try {
+        const res = await fetch(RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "abci_query",
+            params: { path: "vm/qrender", data: btoa(`${REALM}:svg/wallet/${addr}`) }
+          })
+        });
+        const j = await res.json();
+        const b64 = j?.result?.response?.ResponseBase?.Data;
+        if (!b64) return null;
+        const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+        const svg = new TextDecoder().decode(bytes);
+        if (svg && svg.includes("<svg")) {
+          return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        }
+      } catch (_) {}
+      return null;
+    })();
+    cache.set(addr, p);
+    return p;
+  }
+
+  function hydrateAvatars(root = document) {
+    root.querySelectorAll('img[src*="/api/badge-svg?addr="]').forEach((img) => {
+      if (img.dataset.pulseHydrated === "1") return;
+      img.dataset.pulseHydrated = "1";
+      try {
+        const u = new URL(img.src, window.location.origin);
+        const addr = (u.searchParams.get("addr") || "").trim();
+        if (!addr) return;
+        fetchOnChainSvg(addr).then((dataUri) => {
+          if (dataUri) img.src = dataUri;
+        });
+      } catch (_) {}
+    });
+  }
+
+  function boot() {
+    hydrateAvatars();
+    const obs = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.addedNodes && m.addedNodes.length) {
+          hydrateAvatars();
+          break;
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  document.readyState === "loading"
+    ? document.addEventListener("DOMContentLoaded", boot)
+    : boot();
+})();
+</script>
+<!-- PULSE-AVATAR-HYDRATOR-END -->
 </body>
 </html>
