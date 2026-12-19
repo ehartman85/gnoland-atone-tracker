@@ -5733,5 +5733,379 @@
 })();
 </script>
 <!-- SIMPLE-ONLY-LOCK-END -->
+<!-- GOVERNANCE-TAB-START -->
+<style>
+  #tab-governance { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: none; }
+  #tab-governance.gov-active { display: block; }
+  .gov-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .gov-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .gov-pill { padding: .42rem .85rem; border-radius: 999px; border: 1px solid rgba(128,128,128,.35); background: transparent; color: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .gov-pill.active { background: #1f5c44; color: #f6f3ec; border-color: #1f5c44; }
+  .gov-wallets { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .gov-btn { padding: .42rem .8rem; border-radius: 8px; border: 1px solid rgba(128,128,128,.35); background: rgba(128,128,128,.1); color: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; }
+  .gov-btn.primary { background: #1f5c44; color: #f6f3ec; border-color: #1f5c44; }
+  .gov-btn.photon { background: #b45309; color: #fff; border-color: #b45309; }
+  .gov-btn.no { background: #991b1b; color: #fff; border-color: #991b1b; }
+  .gov-section { margin-top: 1.25rem; }
+  .gov-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .65rem; }
+  .gov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: .85rem; }
+  .gov-card { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: 1rem; background: rgba(128,128,128,.05); display: flex; flex-direction: column; justify-content: space-between; gap: .65rem; }
+  .gov-meta { font-size: .78rem; opacity: .78; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .gov-badge { display: inline-block; padding: .15rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgba(31,92,68,.18); color: #2e8b66; }
+  .gov-bar { height: 6px; border-radius: 999px; background: rgba(128,128,128,.2); overflow: hidden; margin: .35rem 0; }
+  .gov-bar > span { display: block; height: 100%; background: #1f5c44; }
+  .gov-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; }
+  .gov-gas-drawer { border: 1px dashed #b45309; border-radius: 10px; padding: .75rem 1rem; margin-bottom: .85rem; background: rgba(180,83,9,.08); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem; font-size: .85rem; }
+</style>
+
+<section id="tab-governance" aria-label="Unified Governance">
+  <div class="gov-header">
+    <div>
+      <h2 style="margin:0;font-size:1.45rem;">🏛️ Unified Governance</h2>
+      <div class="gov-meta">AtomOne x/gov · Gno.land GovDAO · IDOX DAO-Station</div>
+    </div>
+    <div class="gov-wallets">
+      <button id="govKeplrBtn" class="gov-btn">Connect Keplr / Leap</button>
+      <button id="govAdenaBtn" class="gov-btn">Connect Adena</button>
+      <button id="govRefreshBtn" class="gov-btn">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="gov-filters" id="govFilterBar">
+    <button class="gov-pill active" data-gov-filter="all">All Governance</button>
+    <button class="gov-pill" data-gov-filter="atomone">AtomOne x/gov</button>
+    <button class="gov-pill" data-gov-filter="govdao">Gno.land GovDAO</button>
+    <button class="gov-pill" data-gov-filter="idox">IDOX DAO-Station</button>
+  </div>
+
+  <!-- 1. AtomOne x/gov -->
+  <div class="gov-section" data-gov-sec="atomone">
+    <div class="gov-section-head">
+      <h3 style="margin:0;">⚛️ AtomOne x/gov <span id="govAtoneCount" class="gov-meta"></span></h3>
+      <span id="govPhotonBal" class="gov-meta">PHOTON gas balance: connect Keplr/Leap</span>
+    </div>
+    <div class="gov-gas-drawer">
+      <span><strong>Need PHOTON for AtomOne voting gas?</strong> AtomOne governance transactions pay fees in <code>uphoton</code>.</span>
+      <button id="govMintPhotonJump" class="gov-btn photon">🔥 Open Mint PHOTON Flow →</button>
+    </div>
+    <div id="govAtoneGrid" class="gov-grid"><div class="gov-meta">Loading AtomOne proposals…</div></div>
+  </div>
+
+  <!-- 2. Gno.land GovDAO -->
+  <div class="gov-section" data-gov-sec="govdao">
+    <div class="gov-section-head">
+      <h3 style="margin:0;">🌿 Gno.land GovDAO <span class="gov-meta">(gno.land/r/gov/dao)</span></h3>
+      <div class="gov-actions">
+        <button id="govDaoModeBtn" class="gov-btn">View: Simple</button>
+        <a href="https://gno.land/r/gov/dao" target="_blank" rel="noopener" class="gov-btn">Open on Gnoweb ↗</a>
+      </div>
+    </div>
+    <div id="govDaoGrid" class="gov-grid"><div class="gov-meta">Loading GovDAO proposals via vm/qrender…</div></div>
+  </div>
+
+  <!-- 3. IDOX DAO-Station -->
+  <div class="gov-section" data-gov-sec="idox">
+    <div class="gov-section-head">
+      <h3 style="margin:0;">🛡️ IDOX DAO-Station <span id="govIdoxRealmLbl" class="gov-meta"></span></h3>
+      <a href="https://dao.idox.studio" target="_blank" rel="noopener" class="gov-btn primary">Open dao.idox.studio ↗</a>
+    </div>
+    <div id="govIdoxGrid" class="gov-grid"><div class="gov-meta">Loading IDOX DAO-Station proposals…</div></div>
+  </div>
+</section>
+<script>
+(() => {
+  // Flip to dao_station_v2 once GPAS enables it on gnoland-1:
+  const DAO_STATION_REALM = "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station";
+  const GNO_RPC = "https://rpc.gno.land:443";
+  const ATONE_REST = ["https://atomone-rest.publicnode.com", "https://atomone-api.allinbits.com"];
+  const ATONE_CHAIN = "atomone-1";
+
+  let keplrAddr = "", keplrProvider = null, adenaAddr = "", govDaoDev = false;
+  const $ = (id) => document.getElementById(id);
+  const toast = (m, t = "info") => window.showToast ? window.showToast(m, t) : alert(m);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  // Minimal zero-dependency Protobuf encoders for /atomone.gov.v1.MsgVote
+  const enc = new TextEncoder();
+  const cat = (...arrs) => { const out = new Uint8Array(arrs.reduce((n, a) => n + a.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } return out; };
+  const varint = (v) => { let n = BigInt(v), out = []; while (n > 0x7fn) { out.push(Number((n & 0x7fn) | 0x80n)); n >>= 7n; } out.push(Number(n)); return new Uint8Array(out); };
+  const tag = (f, w) => varint((BigInt(f) << 3n) | BigInt(w));
+  const ld = (f, b) => cat(tag(f, 2), varint(b.length), b);
+  const str = (f, s) => ld(f, enc.encode(s));
+  const coin = (d, a) => cat(str(1, d), str(2, String(a)));
+  const anyMsg = (t, v) => cat(str(1, t), ld(2, v));
+  const msgVoteBytes = (propId, voter, opt) => cat(tag(1, 0), varint(propId), str(2, voter), tag(3, 0), varint(opt));
+  const txBodyBytes = (anyB, memo) => memo ? cat(ld(1, anyB), str(2, memo)) : ld(1, anyB);
+  const authInfoBytes = (pubKey, seq, feeDenom, feeAmt, gas) => {
+    const pkAny = anyMsg("/cosmos.crypto.secp256k1.PubKey", ld(1, pubKey));
+    const modeInfo = ld(1, cat(tag(1, 0), varint(1))); // SIGN_MODE_DIRECT = 1
+    const signerInfo = cat(ld(1, pkAny), ld(2, modeInfo), seq ? cat(tag(3, 0), varint(seq)) : new Uint8Array());
+    const fee = cat(ld(1, coin(feeDenom, feeAmt)), tag(2, 0), varint(gas));
+    return cat(ld(1, signerInfo), ld(2, fee));
+  };
+  const txRawBytes = (body, auth, sig) => cat(ld(1, body), ld(2, auth), ld(3, sig));
+
+  async function restFetch(path, opts) {
+    let lastErr;
+    for (const base of ATONE_REST) {
+      try {
+        const r = await fetch(base + path, opts);
+        if (r.ok) return await r.json();
+        lastErr = new Error(`${r.status} ${base}${path}`);
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error("AtomOne REST unavailable");
+  }
+
+  async function qRender(realm, subpath = "") {
+    const data = btoa(`${realm}:${subpath}`);
+    const r = await fetch(GNO_RPC, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data } })
+    });
+    const j = await r.json();
+    const raw = j?.result?.response?.ResponseBase?.Data;
+    if (!raw) throw new Error(j?.result?.response?.ResponseBase?.Error?.value || "Empty vm/qrender response");
+    return atob(raw);
+  }
+
+  async function connectKeplr() {
+    keplrProvider = window.keplr || window.leap;
+    if (!keplrProvider) return toast("Keplr or Leap extension not detected.", "warning");
+    await keplrProvider.enable(ATONE_CHAIN);
+    const key = await keplrProvider.getKey(ATONE_CHAIN);
+    keplrAddr = key.bech32Address;
+    $("govKeplrBtn").textContent = `⚛️ ${keplrAddr.slice(0,9)}…${keplrAddr.slice(-4)}`;
+    try {
+      const b = await restFetch(`/cosmos/bank/v1beta1/balances/${keplrAddr}/by_denom?denom=uphoton`);
+      const ph = (Number(b?.balance?.amount || 0) / 1e6).toFixed(4);
+      $("govPhotonBal").textContent = `PHOTON gas balance: ${ph} PHOTON`;
+    } catch { $("govPhotonBal").textContent = "PHOTON balance unavailable"; }
+    toast("Connected AtomOne wallet", "success");
+  }
+
+  window.__govVoteAtone = async (propId, opt, label) => {
+    try {
+      if (!keplrAddr) await connectKeplr();
+      if (!keplrAddr) return;
+      toast(`Preparing ${label} vote on AtomOne Prop #${propId}…`);
+      const acctRes = await restFetch(`/cosmos/auth/v1beta1/accounts/${keplrAddr}`);
+      const base = acctRes?.account?.base_vesting_account?.base_account || acctRes?.account || {};
+      const acctNum = Number(base.account_number || 0), seq = Number(base.sequence || 0);
+      const key = await keplrProvider.getKey(ATONE_CHAIN);
+      const body = txBodyBytes(anyMsg("/atomone.gov.v1.MsgVote", msgVoteBytes(propId, keplrAddr, opt)), "Community Pulse Gov Vote");
+      const auth = authInfoBytes(key.pubKey, seq, "uphoton", "5000", 200000);
+      const signRes = await keplrProvider.signDirect(ATONE_CHAIN, keplrAddr, { bodyBytes: body, authInfoBytes: auth, chainId: ATONE_CHAIN, accountNumber: BigInt(acctNum) });
+      const sigBytes = Uint8Array.from(atob(signRes.signature.signature), c => c.charCodeAt(0));
+      const raw = txRawBytes(signRes.signed.bodyBytes, signRes.signed.authInfoBytes, sigBytes);
+      const b64 = btoa(String.fromCharCode(...raw));
+      const res = await restFetch("/cosmos/tx/v1beta1/txs", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tx_bytes: b64, mode: "BROADCAST_MODE_SYNC" })
+      });
+      const code = res?.tx_response?.code;
+      if (code && code !== 0) throw new Error(res.tx_response.raw_log || `Tx code ${code}`);
+      toast(`Voted ${label} on AtomOne #${propId}! Hash: ${(res?.tx_response?.txhash || "").slice(0,12)}…`, "success");
+    } catch (e) { toast(`AtomOne vote failed: ${e.message}`, "error"); }
+  };
+
+  async function loadAtomOne() {
+    try {
+      let data;
+      try { data = await restFetch("/atomone/gov/v1/proposals?pagination.limit=12&pagination.reverse=true"); }
+      catch { data = await restFetch("/cosmos/gov/v1/proposals?pagination.limit=12&pagination.reverse=true"); }
+      const props = data.proposals || [];
+      $("govAtoneCount").textContent = `(${props.length} latest)`;
+      if (!props.length) { $("govAtoneGrid").innerHTML = `<div class="gov-meta">No AtomOne proposals found.</div>`; return; }
+      $("govAtoneGrid").innerHTML = props.map(p => {
+        const id = p.id || p.proposal_id;
+        const title = p.title || p.content?.title || `Proposal #${id}`;
+        const status = (p.status || "").replace("PROPOSAL_STATUS_", "");
+        const t = p.final_tally_result || {};
+        const yes = Number(t.yes_count || t.yes || 0), no = Number(t.no_count || t.no || 0), abs = Number(t.abstain_count || t.abstain || 0);
+        const tot = yes + no + abs, pct = tot ? Math.round((yes / tot) * 100) : 0;
+        const voting = status === "VOTING_PERIOD";
+        return `<div class="gov-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start;">
+              <strong>#${esc(id)} · ${esc(title)}</strong>
+              <span class="gov-badge">${esc(status)}</span>
+            </div>
+            <div class="gov-bar"><span style="width:${pct}%"></span></div>
+            <div class="gov-meta">Yes ${pct}% · Ends: ${p.voting_end_time ? new Date(p.voting_end_time).toLocaleDateString() : "—"}</div>
+          </div>
+          <div class="gov-actions">
+            ${voting ? `
+              <button class="gov-btn primary" onclick="window.__govVoteAtone(${id},1,'YES')">Vote Yes</button>
+              <button class="gov-btn no" onclick="window.__govVoteAtone(${id},3,'NO')">Vote No</button>
+              <button class="gov-btn" onclick="window.__govVoteAtone(${id},2,'ABSTAIN')">Abstain</button>
+            ` : `<span class="gov-meta">Voting closed</span>`}
+            <a class="gov-btn" href="https://gov.atom.one/proposals/${esc(id)}" target="_blank" rel="noopener">Details ↗</a>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (e) { $("govAtoneGrid").innerHTML = `<div class="gov-meta">AtomOne RPC error: ${esc(e.message)}</div>`; }
+  }
+
+  let cachedGovDao = [];
+  function renderGovDao() {
+    if (!cachedGovDao.length) { $("govDaoGrid").innerHTML = `<div class="gov-meta">No GovDAO proposals parsed.</div>`; return; }
+    $("govDaoGrid").innerHTML = cachedGovDao.map(p => `
+      <div class="gov-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;gap:.5rem;">
+            <strong>Prop #${esc(p.id)} · ${esc(p.title)}</strong>
+            <span class="gov-badge">${esc(p.status)}</span>
+          </div>
+          <p style="font-size:.85rem;margin:.45rem 0;">${esc(govDaoDev ? p.devSummary : p.simpleSummary)}</p>
+          ${govDaoDev ? `<div class="gov-meta">path: gno.land/r/gov/dao:${esc(p.id)} · ${esc(p.meta)}</div>` : ""}
+        </div>
+        <div class="gov-actions">
+          <a class="gov-btn primary" href="https://gno.land/r/gov/dao:${esc(p.id)}" target="_blank" rel="noopener">Inspect on Gnoweb ↗</a>
+        </div>
+      </div>`).join("");
+  }
+
+  async function loadGovDao() {
+    try {
+      const md = await qRender("gno.land/r/gov/dao", "");
+      const blocks = md.split(/\n(?=###\s+)/).filter(b => b.includes("/r/gov/dao:"));
+      cachedGovDao = blocks.slice(0, 12).map(b => {
+        const m = b.match(/\[(?:Prop\s*#?)?(\d+)\s*[-–:]?\s*([^\]]+)\]\(\/r\/gov\/dao:(\d+)\)/i) || b.match(/\/r\/gov\/dao:(\d+)/);
+        const id = m ? (m[3] || m[1]) : "?";
+        const title = (m && m[2]) ? m[2].trim() : `GovDAO Proposal #${id}`;
+        const statusM = b.match(/Status:\s*\*?\*?([A-Z_a-z ]+)/i);
+        const status = statusM ? statusM[1].trim() : "ON-CHAIN";
+        const authorM = b.match(/Author:\s*([^\n]+)/i);
+        const meta = authorM ? authorM[1].trim() : "gno.land/r/gov/dao";
+        return {
+          id, title, status, meta,
+          simpleSummary: `Gno.land GovDAO proposal #${id} (${status.toLowerCase()}). Open on Gnoweb to review full execution details and member votes.`,
+          devSummary: b.replace(/\s+/g, " ").slice(0, 220) + "…"
+        };
+      });
+      renderGovDao();
+    } catch (e) { $("govDaoGrid").innerHTML = `<div class="gov-meta">GovDAO vm/qrender error: ${esc(e.message)}</div>`; }
+  }
+  async function connectAdena() {
+    if (!window.adena) return toast("Adena wallet extension not detected.", "warning");
+    await window.adena.AddEstablish("IDOX Community Pulse Governance");
+    const a = await window.adena.GetAccount();
+    adenaAddr = a?.data?.address || "";
+    if (adenaAddr) {
+      $("govAdenaBtn").textContent = `🌿 ${adenaAddr.slice(0,8)}…${adenaAddr.slice(-4)}`;
+      toast("Connected Adena wallet", "success");
+    }
+  }
+
+  window.__govVoteIdox = async (propId, choice, label) => {
+    try {
+      if (!adenaAddr) await connectAdena();
+      if (!adenaAddr) return;
+      toast(`Sending ${label} vote to IDOX DAO-Station #${propId}…`);
+      await window.adena.DoContract({
+        messages: [{ type: "/vm.m_call", value: { caller: adenaAddr, send: "", pkg_path: DAO_STATION_REALM, func: "Vote", args: [String(propId), String(choice)] } }],
+        gasFee: 1000000, gasWanted: 10000000, memo: `Community Pulse Vote: #${propId}`
+      });
+      toast(`Voted ${label} on IDOX Proposal #${propId}!`, "success");
+      setTimeout(loadIdoxDao, 2500);
+    } catch (e) { toast(`Adena vote failed: ${e?.message || e}`, "error"); }
+  };
+
+  async function loadIdoxDao() {
+    $("govIdoxRealmLbl").textContent = `(${DAO_STATION_REALM.split("/").pop()})`;
+    try {
+      const raw = await qRender(DAO_STATION_REALM, "json/proposals");
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : (parsed.proposals || []);
+      if (!list.length) { $("govIdoxGrid").innerHTML = `<div class="gov-meta">No IDOX DAO-Station proposals yet. <a href="https://dao.idox.studio" target="_blank">Create one on dao.idox.studio ↗</a></div>`; return; }
+      $("govIdoxGrid").innerHTML = list.map(p => {
+        const y = p.yes_votes || 0, n = p.no_votes || 0, a = p.abstain_votes || 0, tot = y + n + a;
+        const pct = tot ? Math.round((y / tot) * 100) : 0;
+        const gnot = p.action_payload ? `${(Number(p.action_payload)/1e6).toLocaleString()} GNOT` : "Signal";
+        return `<div class="gov-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:.5rem;">
+              <strong>#${esc(p.id)} · ${esc(p.title)}</strong>
+              <span class="gov-badge">${esc(p.status)}</span>
+            </div>
+            <div class="gov-meta" style="margin-top:.3rem;">${esc(p.action_type || "PROPOSAL")} · ${esc(gnot)}</div>
+            <div class="gov-bar"><span style="width:${pct}%"></span></div>
+            <div class="gov-meta">Yes ${y} · No ${n} · Abstain ${a}</div>
+          </div>
+          <div class="gov-actions">
+            <button class="gov-btn primary" onclick="window.__govVoteIdox(${p.id},1,'YES')">Vote Yes</button>
+            <button class="gov-btn no" onclick="window.__govVoteIdox(${p.id},2,'NO')">Vote No</button>
+            <button class="gov-btn" onclick="window.__govVoteIdox(${p.id},3,'ABSTAIN')">Abstain</button>
+            <a class="gov-btn" href="https://dao.idox.studio" target="_blank" rel="noopener">Manage ↗</a>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (e) {
+      $("govIdoxGrid").innerHTML = `<div class="gov-meta">Could not read ${esc(DAO_STATION_REALM)} (${esc(e.message)}). <a href="https://dao.idox.studio" target="_blank">Open dao.idox.studio ↗</a></div>`;
+    }
+  }
+
+  function loadAllGov() { loadAtomOne(); loadGovDao(); loadIdoxDao(); }
+
+  // Mount Governance tab into existing .nav-tab bar
+  function mountGovTab() {
+    const firstTab = document.querySelector(".nav-tab");
+    if (!firstTab || document.querySelector('[data-tab="governance"]')) return;
+    const btn = document.createElement("button");
+    btn.className = "nav-tab";
+    btn.dataset.tab = "governance";
+    btn.textContent = "🏛️ Governance";
+    firstTab.parentElement.appendChild(btn);
+
+    const govSec = $("tab-governance");
+    const main = document.querySelector("main") || document.body;
+    main.appendChild(govSec);
+
+    const hideGov = () => { govSec.classList.remove("gov-active"); btn.classList.remove("active"); };
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("main > section, .tab-panel, [id^='tab-'], #chatter-panel").forEach(el => {
+        if (el !== govSec) el.style.display = "none";
+      });
+      btn.classList.add("active");
+      govSec.classList.add("gov-active");
+      govSec.style.display = "block";
+      if (!govSec.dataset.loaded) { govSec.dataset.loaded = "1"; loadAllGov(); }
+    });
+
+    document.querySelectorAll(".nav-tab").forEach(b => {
+      if (b !== btn) b.addEventListener("click", () => { hideGov(); govSec.style.display = "none"; });
+    });
+  }
+
+  $("govKeplrBtn").onclick = connectKeplr;
+  $("govAdenaBtn").onclick = connectAdena;
+  $("govRefreshBtn").onclick = loadAllGov;
+  $("govDaoModeBtn").onclick = () => {
+    govDaoDev = !govDaoDev;
+    $("govDaoModeBtn").textContent = `View: ${govDaoDev ? "Dev" : "Simple"}`;
+    renderGovDao();
+  };
+  $("govMintPhotonJump").onclick = () => {
+    const pBtn = document.querySelector('[data-tab="photon"]');
+    if (pBtn) pBtn.click();
+  };
+  $("govFilterBar").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gov-filter]");
+    if (!b) return;
+    const f = b.dataset.govFilter;
+    document.querySelectorAll("[data-gov-filter]").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll("[data-gov-sec]").forEach(s => {
+      s.style.display = (f === "all" || s.dataset.govSec === f) ? "block" : "none";
+    });
+  });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountGovTab);
+  else mountGovTab();
+})();
+</script>
+<!-- GOVERNANCE-TAB-END -->
+
 </body>
 </html>
