@@ -1342,6 +1342,205 @@
   [data-view="dev"],
   .dev-only { display: none !important; }
 </style>
+<!-- MOBILE-RESPONSIVE-FIX-START -->
+<style id="mobile-responsive-fix">
+  /* Prevent horizontal page wobble without breaking position:sticky */
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    /* 1. Compact, single-row swipeable ticker bar (unstick on mobile to save height) */
+    .ticker-bar {
+      position: relative !important;
+      top: auto !important;
+      padding: 6px 0 !important;
+    }
+    .ticker-inner {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 10px !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    .ticker-inner::-webkit-scrollbar { display: none; }
+    .ticker-prices,
+    .ticker-blocks {
+      flex: 0 0 auto !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+    }
+    .block-pill {
+      white-space: nowrap !important;
+      font-size: 11px !important;
+      padding: 4px 8px !important;
+    }
+
+    /* 2. Header & masthead spacing */
+    header {
+      padding: 10px 0 !important;
+    }
+    header .container,
+    .container {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+    header h1 {
+      font-size: clamp(1.35rem, 6vw, 1.75rem) !important;
+      line-height: 1.18 !important;
+    }
+
+    /* 3. Fix conflicting nav-tabs rules: smooth horizontal swipe instead of crushed flex:1 */
+    header .nav-tabs,
+    .nav-tabs,
+    nav[aria-label*="Tab"],
+    .tab-bar,
+    .tabs {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 2px 6px !important;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab,
+    .tab-btn {
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      min-height: 38px !important;
+      padding: 8px 13px !important;
+      font-size: 13px !important;
+    }
+
+    /* 4. Banners & Hero cards */
+    .card,
+    .hero-card,
+    .search-hero,
+    .photon-hero {
+      padding: 16px 14px !important;
+      border-radius: 14px !important;
+    }
+    .hero-title {
+      font-size: 22px !important;
+      line-height: 1.24 !important;
+      margin-bottom: 8px !important;
+    }
+    .hero-summary {
+      font-size: 14px !important;
+      line-height: 1.55 !important;
+      margin-bottom: 14px !important;
+    }
+    .rate-banner {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 8px !important;
+      padding: 12px 14px !important;
+      font-size: 13px !important;
+      line-height: 1.45 !important;
+    }
+
+    /* 5. Buttons: comfortable tap targets, clean wrapping when needed */
+    .btn,
+    .cp-btn,
+    .pulse-kind-btn,
+    #pulseConnectBtn,
+    #pulseMintBtn {
+      min-height: 40px !important;
+      padding: 8px 12px !important;
+      font-size: 13px !important;
+      white-space: normal !important;
+      text-align: center !important;
+      line-height: 1.25 !important;
+    }
+
+    /* 6. Community Chatter & Pulse Badge mobile layout */
+    .cp-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+    .cp-card {
+      padding: 12px !important;
+    }
+    /* 16px prevents iOS Safari auto-zoom on input focus */
+    .cp-inp,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea,
+    select {
+      font-size: 16px !important;
+      min-height: 40px !important;
+    }
+    #cp-addr,
+    #cp-sess,
+    #cp-handle {
+      width: 100% !important;
+      min-width: 0 !important;
+      flex: 1 1 100% !important;
+    }
+    #pulseKindChoices {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+    }
+    #pulseMintBtn,
+    #pulseConnectBtn {
+      width: 100% !important;
+    }
+    /* Override inline min-width:240px inside Pulse Badge card */
+    #pulseKindChoices,
+    #pulseBadgeStatus {
+      min-width: 0 !important;
+    }
+
+    /* 7. Bottom Radio Bar: tighter height, hide volume slider on mobile */
+    body {
+      padding-bottom: 96px !important;
+    }
+    .radio-bar {
+      padding: 8px 10px !important;
+    }
+    .radio-inner {
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+    }
+    .radio-info {
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    .radio-track-title {
+      max-width: 150px !important;
+      font-size: 12px !important;
+    }
+    .radio-vol-wrap,
+    .radio-vol-slider,
+    .radio-vol-pct {
+      display: none !important;
+    }
+    .radio-controls {
+      flex: 0 0 auto !important;
+      gap: 4px !important;
+    }
+    .radio-video-drawer {
+      left: 10px !important;
+      right: 10px !important;
+      width: auto !important;
+      bottom: 84px !important;
+    }
+  }
+</style>
+<!-- MOBILE-RESPONSIVE-FIX-END -->
 </head>
 <body>
 
