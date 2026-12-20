@@ -1883,6 +1883,19 @@
   }
 </style>
 <!-- HOISTED-BODY-STYLES-END -->
+<!-- EXTRA-REPOS-CSS-START -->
+<style id="cp-extra-repos-css">
+  .dot-gnosh { background: #d97742; }
+  .dot-adena { background: #7c3aed; }
+  .dot-gnoswap { background: #0ea5e9; }
+  .eco-badge.gnosh, .badge-gnosh { background: rgba(217,119,66,.14); color: #b45309; border-color: rgba(217,119,66,.3); }
+  .eco-badge.adena, .badge-adena { background: rgba(124,58,237,.14); color: #6d28d9; border-color: rgba(124,58,237,.3); }
+  .eco-badge.gnoswap, .badge-gnoswap { background: rgba(14,165,233,.14); color: #0369a1; border-color: rgba(14,165,233,.3); }
+  [data-theme="dark"] .eco-badge.gnosh, [data-theme="dark"] .badge-gnosh { color: #fb923c; }
+  [data-theme="dark"] .eco-badge.adena, [data-theme="dark"] .badge-adena { color: #a78bfa; }
+  [data-theme="dark"] .eco-badge.gnoswap, [data-theme="dark"] .badge-gnoswap { color: #38bdf8; }
+</style>
+<!-- EXTRA-REPOS-CSS-END -->
 </head>
 <body>
 
@@ -1965,6 +1978,9 @@
           <button class="pill-btn active" data-eco="both">Both Ecosystems</button>
           <button class="pill-btn" data-eco="gno"><span class="dot dot-gno"></span> Gno.land</button>
           <button class="pill-btn" data-eco="atomone"><span class="dot dot-atone"></span> AtomOne</button>
+          <button class="pill-btn" data-eco="gnosh"><span class="dot dot-gnosh"></span> Gnosh.ai</button>
+          <button class="pill-btn" data-eco="adena"><span class="dot dot-adena"></span> Adena</button>
+          <button class="pill-btn" data-eco="gnoswap"><span class="dot dot-gnoswap"></span> GnoSwap</button>
         </div>
         <div style="display:flex;align-items:center;gap:12px;">
           <span id="lastUpdatedLabel" class="meta-text">Loading updates…</span>
@@ -2486,6 +2502,9 @@
       const REPOS = {
         gno: { owner: 'gnolang', repo: 'gno', name: 'Gno.land' },
         atomone: { owner: 'atomone-hub', repo: 'atomone', name: 'AtomOne' },
+        gnosh: { owner: 'gnosh-ai', repo: 'gnosh', name: 'Gnosh.ai' },
+        adena: { owner: 'onbloc', repo: 'adena-wallet', name: 'Adena' },
+        gnoswap: { owner: 'gnoswap-labs', repo: 'gnoswap-interface', name: 'GnoSwap' },
       };
 
       const PRIORITY_CATEGORIES = [
@@ -2658,7 +2677,7 @@
         },
         lastGhUpdate: null,
         rateLimited: false,
-        commits: { gno: [], atomone: [] },
+        commits: { gno: [], atomone: [], gnosh: [], adena: [], gnoswap: [] },
 
         prices: {
           source: 'GnoSwap Oracle',
@@ -3276,7 +3295,7 @@
           const isPos = Number(t.chg) >= 0;
           return `
             <button type="button" class="price-pill" data-open-oracle="1">
-              <span class="dot ${t.eco === 'gno' ? 'dot-gno' : 'dot-atone'}"></span>
+              <span class="dot ${('dot-' + (t.eco === 'atomone' ? 'atone' : t.eco))}"></span>
               <span class="price-sym">$${escapeHtml(t.sym)}</span>
               <span class="price-val">${formatPrice(t.price)}</span>
               <span class="price-chg ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${Number(t.chg).toFixed(1)}%</span>
@@ -3388,7 +3407,7 @@
 
       async function loadPulseData(force = false) {
         document.getElementById('lastUpdatedLabel').textContent = 'Refreshing…';
-        await Promise.all([fetchRepoCommits('gno', force), fetchRepoCommits('atomone', force)]);
+        await Promise.all(Object.keys(REPOS).map((eco) => fetchRepoCommits(eco, force)));
         renderPulseTab();
       }
 
@@ -3419,7 +3438,7 @@
         const topCat = sortedCats[0];
         const devs = Array.from(devMap.values()).sort((a, b) => b.count - a.count);
 
-        const ecoLabel = state.ecoFilter === 'both' ? 'Gno.land and AtomOne' : REPOS[state.ecoFilter].name;
+        const ecoLabel = state.ecoFilter === 'both' ? 'Gno.land, AtomOne, Gnosh.ai, Adena, and GnoSwap' : REPOS[state.ecoFilter].name;
         const summaryText = commits.length
           ? `Across the latest ${commits.length} public updates on ${ecoLabel}, ${devs.length} human builders have been shipping steady improvements. Right now, the largest share of engineering focus is on ${topCat.label}—${topCat.desc.charAt(0).toLowerCase() + topCat.desc.slice(1)}`
           : `Live GitHub commits are temporarily unavailable. Click Refresh or add a free GitHub token in Settings to view the latest builder digest.`;
