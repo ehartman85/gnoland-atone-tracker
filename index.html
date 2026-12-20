@@ -3434,8 +3434,11 @@
         document.getElementById('lastUpdatedLabel').textContent = state.lastGhUpdate ? `Updated ${timeAgo(state.lastGhUpdate)}` : 'Waiting for GitHub…';
 
         let commits = [];
-        if (state.ecoFilter === 'both' || state.ecoFilter === 'gno') commits = commits.concat(state.commits.gno);
-        if (state.ecoFilter === 'both' || state.ecoFilter === 'atomone') commits = commits.concat(state.commits.atomone);
+        Object.keys(REPOS).forEach((eco) => {
+          if (state.ecoFilter === 'both' || state.ecoFilter === eco) {
+            commits = commits.concat(state.commits[eco] || []);
+          }
+        });
         commits.sort((a, b) => new Date(b.date) - new Date(a.date));
 
         const catCounts = {};
