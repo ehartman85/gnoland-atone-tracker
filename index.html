@@ -1896,6 +1896,24 @@
   [data-theme="dark"] .eco-badge.gnoswap, [data-theme="dark"] .badge-gnoswap { color: #38bdf8; }
 </style>
 <!-- EXTRA-REPOS-CSS-END -->
+<!-- ELI5-HERO-CENTER-START -->
+<style id="cp-eli5-hero-center">
+  #digestHero .hero-kicker,
+  #digestHero .eyebrow,
+  #digestHero .kicker,
+  #digestHero h2,
+  #digestHero h3 {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+  }
+  .cp-centered-title {
+    text-align: center !important;
+    width: 100%;
+  }
+</style>
+<!-- ELI5-HERO-CENTER-END -->
 </head>
 <body>
 
@@ -3444,8 +3462,8 @@
           : `Live GitHub commits are temporarily unavailable. Click Refresh or add a free GitHub token in Settings to view the latest builder digest.`;
 
         document.getElementById('digestHero').innerHTML = `
-          <span class="hero-eyebrow">Plain-English Ecosystem Digest</span>
-          <h1 class="hero-title">What's Being Built on ${escapeHtml(ecoLabel)}</h1>
+          <span class="hero-eyebrow">ELi5 Ecosystem Digest</span>
+          <h1 class="hero-title cp-centered-title">What's Being Built on ${escapeHtml(ecoLabel)}</h1>
           <p class="hero-summary">${escapeHtml(summaryText)}</p>
           <div class="kpi-grid-3">
             <div class="kpi-box">
