@@ -2130,7 +2130,7 @@
       <section>
         <div class="section-head">
           <div>
-            <h2 id="feedHeading">Recent Updates in Plain English</h2>
+            <h2 id="feedHeading">ELi5 Updates</h2>
             <p id="feedSubheading">Latest commits translated so anyone can follow along.</p>
           </div>
         </div>
@@ -3637,7 +3637,7 @@
         }
 
         const isDev = state.viewMode === 'dev';
-        document.getElementById('feedHeading').textContent = isDev ? 'Recent Commits (Developer View)' : 'Recent Updates in Plain English';
+        document.getElementById('feedHeading').textContent = isDev ? 'Recent Commits (Developer View)' : 'ELi5 Updates';
         document.getElementById('feedSubheading').textContent = isDev
           ? 'Raw commit messages, short SHAs, and direct GitHub links.'
           : 'Latest commits translated so anyone can follow along.';
