@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
+<!-- PERF-FONTS-START -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- PERF-FONTS-END -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gno.land &amp; AtomOne — Community Pulse</title>
@@ -8,7 +12,7 @@
   <!-- Editorial & UI Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=optional" rel="stylesheet" />
 
   <style>
     /* =========================================================================
@@ -1541,6 +1545,62 @@
   }
 </style>
 <!-- MOBILE-RESPONSIVE-FIX-END -->
+<!-- PERF-CLS-FIX-START -->
+<style id="cp-perf-cls-fix">
+  /* Reserve exact ticker height before marquee JS runs */
+  .ticker-bar {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 4px 0 !important;
+    overflow: hidden !important;
+    contain: layout style;
+  }
+  /* Lock final desktop header & nav-tab dimensions on first paint (prevents 718ms shift) */
+  header {
+    contain: layout style;
+  }
+  header h1, .brand h1, .masthead-brand h1, .site-title {
+    font-size: 1.4rem !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .nav-tabs {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    padding: 3px !important;
+    min-height: 36px;
+  }
+  .nav-tab {
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    /* Compositor-only transitions: never animate padding, font-size, or flex-shrink */
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease !important;
+  }
+  .block-pill, .ticker-pill, .price-pill, .btn, .cp-btn {
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease !important;
+  }
+  /* Keep dynamically mounted tab panels collapsed until explicitly opened */
+  #tab-governance:not(.gov-active),
+  #pulse-boards-root:not(.cp-chatter-open) {
+    display: none;
+  }
+  /* Stabilize LCP hero card so dynamic KPI/feed hydration doesn't push it */
+  .hero-card {
+    min-height: 170px;
+    contain: layout style;
+  }
+  .hero-summary {
+    min-height: 3.3em;
+  }
+</style>
+<!-- PERF-CLS-FIX-END -->
 </head>
 <body>
 
@@ -5214,8 +5274,7 @@
         else note((await r.json()).error || "Post failed", true);
       } catch { note("Could not reach idox-relay on :8092.", true); }
     };
-    renderTopicsList();
-    loadMember(); loadTopics(); loadThreads();
+    renderTopicsList(); /* deferred until Community Chatter tab is opened */
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
 })();
