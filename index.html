@@ -3607,6 +3607,11 @@
       }
 
       function renderPulseTab() {
+        const ecoBadgeHtml = (eco) => {
+          const clsMap = { gno: 'badge-gno', atomone: 'badge-atone', gnosh: 'badge-gnosh', adena: 'badge-adena', gnoswap: 'badge-gnoswap' };
+          const label = REPOS[eco]?.name || eco;
+          return `<span class="badge ${clsMap[eco] || 'badge-neutral'}">${escapeHtml(label)}</span>`;
+        };
         document.getElementById('rateLimitBanner').classList.toggle('hidden', !state.rateLimited);
         document.getElementById('lastUpdatedLabel').textContent = state.lastGhUpdate ? `Updated ${timeAgo(state.lastGhUpdate)}` : 'Waiting for GitHub…';
 
@@ -3625,9 +3630,9 @@
         commits.forEach((c) => {
           catCounts[c.category] = (catCounts[c.category] || 0) + 1;
           if (!c.isBot) {
-            const d = devMap.get(c.author) || { handle: c.author, avatar: c.avatar, count: 0, gnoCount: 0, atoneCount: 0 };
+            const d = devMap.get(c.author) || { handle: c.author, avatar: c.avatar, count: 0, ecoCounts: {} };
             d.count += 1;
-            if (c.eco === 'gno') d.gnoCount += 1; else d.atoneCount += 1;
+            d.ecoCounts[c.eco] = (d.ecoCounts[c.eco] || 0) + 1;
             devMap.set(c.author, d);
           }
         });
@@ -3687,15 +3692,19 @@
         } else {
           const medals = ['🥇 #1 Most Valued Dev', '🥈 #2 Runner-Up', '🥉 #3 Runner-Up'];
           podiumEl.innerHTML = devs.slice(0, 3).map((d, idx) => {
-            const ecoBadge = d.gnoCount > 0 && d.atoneCount > 0
-              ? `<span class="badge badge-neutral">Both Ecosystems</span>`
-              : d.gnoCount >= d.atoneCount ? `<span class="badge badge-gno">Gno.land</span>` : `<span class="badge badge-atone">AtomOne</span>`;
+            const rankedEcos = Object.entries(d.ecoCounts).sort((a, b) => b[1] - a[1]);
+            const primaryEco = rankedEcos[0]?.[0] || 'gno';
+            const primaryRepo = REPOS[primaryEco];
+            const ecoBadges = rankedEcos.map(([eco]) => ecoBadgeHtml(eco)).join('');
+            const devHref = primaryRepo
+              ? `https://github.com/${primaryRepo.owner}/${primaryRepo.repo}/commits?author=${encodeURIComponent(d.handle)}`
+              : `https://github.com/${encodeURIComponent(d.handle)}`;
             return `
-              <a href="https://github.com/${encodeURIComponent(d.handle)}" target="_blank" rel="noopener noreferrer" class="podium-card rank-${idx + 1}">
+              <a href="${devHref}" target="_blank" rel="noopener noreferrer" class="podium-card rank-${idx + 1}">
                 <span class="rank-medal">${medals[idx]}</span>
                 <img class="mvd-avatar" src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.handle)}" loading="lazy" />
                 <span class="mvd-handle">@${escapeHtml(d.handle)}</span>
-                ${ecoBadge}
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;">${ecoBadges}</div>
                 <span class="mvd-commits">${d.count} ${d.count === 1 ? 'commit' : 'commits'}</span>
               </a>
             `;
@@ -3704,14 +3713,23 @@
           const runners = devs.slice(3, 8);
           runnersEl.innerHTML = runners.length
             ? `<span class="meta-text" style="align-self:center;margin-right:4px;font-weight:600;">Also shipping:</span>` +
-              runners.map((d, idx) => `
-                <a href="https://github.com/${encodeURIComponent(d.handle)}" target="_blank" rel="noopener noreferrer" class="runner-chip">
-                  <span class="meta-text mono">#${idx + 4}</span>
-                  <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.handle)}" loading="lazy" />
-                  <strong>@${escapeHtml(d.handle)}</strong>
-                  <span class="meta-text mono">${d.count}</span>
-                </a>
-              `).join('')
+              runners.map((d, idx) => {
+                const primaryEco = Object.entries(d.ecoCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'gno';
+                const primaryRepo = REPOS[primaryEco];
+                const dotCls = 'dot-' + (primaryEco === 'atomone' ? 'atone' : primaryEco);
+                const devHref = primaryRepo
+                  ? `https://github.com/${primaryRepo.owner}/${primaryRepo.repo}/commits?author=${encodeURIComponent(d.handle)}`
+                  : `https://github.com/${encodeURIComponent(d.handle)}`;
+                return `
+                  <a href="${devHref}" target="_blank" rel="noopener noreferrer" class="runner-chip" title="${escapeHtml(primaryRepo?.name || primaryEco)}">
+                    <span class="meta-text mono">#${idx + 4}</span>
+                    <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.handle)}" loading="lazy" />
+                    <span class="dot ${dotCls}" style="width:6px;height:6px;"></span>
+                    <strong>@${escapeHtml(d.handle)}</strong>
+                    <span class="meta-text mono">${d.count}</span>
+                  </a>
+                `;
+              }).join('')
             : '';
         }
 
@@ -3729,7 +3747,7 @@
 
         feedEl.innerHTML = commits.slice(0, 18).map((c) => {
           const cat = PRIORITY_CATEGORIES.find((x) => x.id === c.category) || PRIORITY_CATEGORIES[3];
-          const ecoBadge = c.eco === 'gno' ? `<span class="badge badge-gno">Gno.land</span>` : `<span class="badge badge-atone">AtomOne</span>`;
+          const ecoBadge = ecoBadgeHtml(c.eco);
           return `
             <article class="feed-card">
               <div class="feed-left">
