@@ -2091,6 +2091,8 @@
         <button class="nav-tab" data-tab="explorer">🧱 Block Explorer</button>
         <button class="nav-tab" data-tab="photon">🔥 Mint PHOTON</button>
         <button class="nav-tab" data-tab="blogs">📰 Ecosystem Blogs</button>
+        <button class="nav-tab" data-tab="chatter" id="cp-top-tab-btn">Community Chatter</button>
+        <button class="nav-tab" data-tab="governance">🏛️ Governance</button>
       </nav>
 
       <div class="header-utils">
@@ -5106,15 +5108,51 @@
       function closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden')); }
 
       function switchTab(tab) {
+        const coreTabs = ['pulse', 'explorer', 'photon', 'blogs'];
+        const isCore = coreTabs.includes(tab);
         state.activeTab = tab;
-        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-        ['pulse', 'explorer', 'photon', 'blogs'].forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        window.__activeTab = tab;
+
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tab);
         });
+
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+          mainEl.classList.remove('cp-hidden-by-chatter');
+          mainEl.style.display = isCore ? '' : 'none';
+        }
+
+        coreTabs.forEach((t) => {
+          const panel = document.getElementById(`tab-${t}`);
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+        });
+
+        const chatterEl = document.getElementById('pulse-boards-root');
+        if (chatterEl) {
+          chatterEl.style.display = tab === 'chatter' ? 'block' : 'none';
+        }
+
+        const govEl = document.getElementById('tab-governance');
+        if (govEl) {
+          govEl.classList.remove('cp-hidden-by-boards');
+          govEl.classList.toggle('gov-active', tab === 'governance');
+          govEl.style.display = tab === 'governance' ? 'block' : 'none';
+        }
+
+        const badgeCard = document.getElementById('pulseBadgeCard');
+        if (badgeCard) {
+          badgeCard.style.display = tab === 'chatter' ? 'block' : 'none';
+        }
+
         if (tab === 'explorer') refreshExplorer(true);
         if (tab === 'photon') { renderPhotonTab(); fetchPhotonTelemetry(); }
         if (tab === 'blogs') renderBlogsTab();
+        if (window.__tabHooks && typeof window.__tabHooks[tab] === 'function') {
+          window.__tabHooks[tab]();
+        }
       }
+      window.switchTab = switchTab;
 
       function switchExplorerChain(chain) {
         state.explorer.chain = chain;
@@ -5132,7 +5170,13 @@
       function initEvents() {
         applyTheme();
 
-        document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        const navTabsEl = document.querySelector('.nav-tabs');
+        if (navTabsEl) {
+          navTabsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('.nav-tab[data-tab]');
+            if (btn) switchTab(btn.dataset.tab);
+          });
+        }
         document.getElementById('openOracleBtn').addEventListener('click', openOracleModal);
         document.getElementById('tickerGnoBtn').addEventListener('click', () => { switchExplorerChain('gno'); switchTab('explorer'); });
         document.getElementById('tickerAtoneBtn').addEventListener('click', () => { switchExplorerChain('atomone'); switchTab('explorer'); });
@@ -5588,50 +5632,17 @@
   }
 
   function wireTopTab(rootEl) {
-    const nav = findTabBar();
-    if (!nav) {
-      rootEl.style.display = "block";
-      return;
+    const hdr = document.querySelector("header");
+    if (hdr && hdr.parentElement) {
+      hdr.insertAdjacentElement("afterend", rootEl);
     }
-    nav.classList.add("cp-tabs-centered");
-    if (nav.parentElement && getComputedStyle(nav.parentElement).display === "flex") {
-      nav.parentElement.style.justifyContent = "center";
-    }
-
-    const siblingBtns = Array.from(nav.children).filter(c => c.tagName === "BUTTON" || c.tagName === "A");
-    const refBtn = siblingBtns[siblingBtns.length - 1];
-    const tabBtn = document.createElement("button");
-    tabBtn.id = "cp-top-tab-btn";
-    tabBtn.type = "button";
-    tabBtn.className = (refBtn?.className || "").replace(/active/g, "").trim();
-    tabBtn.textContent = "Community Chatter";
-    nav.appendChild(tabBtn);
-
-    // Place rootEl right after the header/nav container so it's never trapped inside a hidden tab panel
-    const anchor = nav.closest("header") || nav;
-    anchor.insertAdjacentElement("afterend", rootEl);
-    rootEl.style.display = "none";
-
-    const getExistingViews = () => {
-      const main = document.querySelector("main");
-      if (main && !main.contains(rootEl)) return [main];
-      return Array.from(document.querySelectorAll("[id^='tab-'], [id^='view-'], [id^='panel-'], section.tab-content, .tab-pane"))
-        .filter(el => el !== rootEl && !el.contains(rootEl) && !el.contains(nav));
+    rootEl.style.display = window.__activeTab === "chatter" ? "block" : "none";
+    window.__tabHooks = window.__tabHooks || {};
+    window.__tabHooks.chatter = () => {
+      loadMember();
+      loadTopics();
+      loadThreads();
     };
-
-    tabBtn.addEventListener("click", () => {
-      siblingBtns.forEach(b => b.classList.remove("active"));
-      tabBtn.classList.add("active");
-      getExistingViews().forEach(p => p.classList.add("cp-hidden-by-chatter"));
-      rootEl.style.display = "block";
-      loadMember(); loadTopics(); loadThreads();
-    });
-
-    siblingBtns.forEach(b => b.addEventListener("click", () => {
-      tabBtn.classList.remove("active");
-      rootEl.style.display = "none";
-      getExistingViews().forEach(p => p.classList.remove("cp-hidden-by-chatter"));
-    }));
   }
 
   function mount() {
@@ -5786,7 +5797,7 @@
   function ensurePanel() {
     if (document.getElementById("pulseBadgeCard")) return;
     const host =
-      document.querySelector("#community-chatter, #chatter-panel, [data-tab='chatter'], #tab-chatter, [id*='chatter']") ||
+      document.querySelector("#pulse-boards-root, #community-chatter, #chatter-panel, #tab-chatter") ||
       document.querySelector("main") ||
       document.body;
 
@@ -6535,56 +6546,21 @@
   function loadAllGov() { loadAtomOne(); loadGovDao(); loadIdoxDao(); }
 
   function mountGovTab() {
-    const firstTab = document.querySelector(".nav-tab");
-    if (!firstTab || document.querySelector('[data-tab="governance"]')) return;
-    const btn = document.createElement("button");
-    btn.className = "nav-tab";
-    btn.dataset.tab = "governance";
-    btn.textContent = "🏛️ Governance";
-    firstTab.parentElement.appendChild(btn);
-
-    // Place #tab-governance directly in <body> right after <header> so <main> can never hide it
     const govSec = $("tab-governance");
     const hdr = document.querySelector("header");
-    if (hdr && hdr.parentElement) hdr.insertAdjacentElement("afterend", govSec);
-    else document.body.appendChild(govSec);
-
-    const openGov = () => {
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const mainEl = document.querySelector("main");
-      if (mainEl) mainEl.style.display = "none";
-      const chatterEl = document.getElementById("pulse-boards-root");
-      if (chatterEl) chatterEl.style.display = "none";
-      govSec.classList.remove("cp-hidden-by-boards");
-      govSec.classList.add("gov-active");
-      govSec.style.display = "block";
-      if (!govSec.dataset.loaded) { govSec.dataset.loaded = "1"; loadAllGov(); }
-    };
-
-    const closeGov = (targetBtn) => {
-      govSec.classList.remove("gov-active");
-      govSec.style.display = "none";
-      btn.classList.remove("active");
-      const mainEl = document.querySelector("main");
-      const chatterEl = document.getElementById("pulse-boards-root");
-      const isChatter = targetBtn && targetBtn.id === "cp-top-tab-btn";
-      if (mainEl) {
-        mainEl.style.display = "";
-        if (!isChatter) mainEl.classList.remove("cp-hidden-by-chatter");
-      }
-      if (chatterEl && !isChatter) {
-        chatterEl.style.display = "none";
-        const cpBtn = document.getElementById("cp-top-tab-btn");
-        if (cpBtn) cpBtn.classList.remove("active");
+    if (govSec && hdr && hdr.parentElement) {
+      hdr.insertAdjacentElement("afterend", govSec);
+      const isGov = window.__activeTab === "governance";
+      govSec.classList.toggle("gov-active", isGov);
+      govSec.style.display = isGov ? "block" : "none";
+    }
+    window.__tabHooks = window.__tabHooks || {};
+    window.__tabHooks.governance = () => {
+      if (govSec && !govSec.dataset.loaded) {
+        govSec.dataset.loaded = "1";
+        loadAllGov();
       }
     };
-
-    btn.addEventListener("click", openGov);
-    firstTab.parentElement.addEventListener("click", (e) => {
-      const t = e.target.closest(".nav-tab");
-      if (t && t !== btn) closeGov(t);
-    });
   }
 
   $("govKeplrBtn").onclick = connectKeplr;
@@ -6596,8 +6572,8 @@
     renderGovDao();
   };
   $("govMintPhotonJump").onclick = () => {
-    const pBtn = document.querySelector('[data-tab="photon"]');
-    if (pBtn) pBtn.click();
+    if (typeof window.switchTab === "function") window.switchTab("photon");
+    else document.querySelector('[data-tab="photon"]')?.click();
   };
   $("govFilterBar").addEventListener("click", (e) => {
     const b = e.target.closest("[data-gov-filter]");
