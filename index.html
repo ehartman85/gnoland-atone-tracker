@@ -1699,6 +1699,52 @@
   [data-theme="dark"] .eco-badge.gnoswap, [data-theme="dark"] .badge-gnoswap { color: #38bdf8; }
 </style>
 <!-- EXTRA-REPOS-CSS-END -->
+<!-- ECO-BUBBLES-START -->
+<style id="cp-eco-bubbles-css">
+  .eco-bubble, .eco-badge, .repo-bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .eco-bubble.gno, .eco-badge.gno, .badge-gno {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.32);
+  }
+  .eco-bubble.atomone, .eco-badge.atomone, .badge-atomone {
+    background: rgba(79, 70, 229, 0.14);
+    color: #4338ca;
+    border-color: rgba(79, 70, 229, 0.32);
+  }
+  .eco-bubble.gnosh, .eco-badge.gnosh, .badge-gnosh {
+    background: rgba(217, 119, 66, 0.16);
+    color: #b45309;
+    border-color: rgba(217, 119, 66, 0.35);
+  }
+  .eco-bubble.adena, .eco-badge.adena, .badge-adena {
+    background: rgba(124, 58, 237, 0.16);
+    color: #6d28d9;
+    border-color: rgba(124, 58, 237, 0.35);
+  }
+  .eco-bubble.gnoswap, .eco-badge.gnoswap, .badge-gnoswap {
+    background: rgba(14, 165, 233, 0.16);
+    color: #0369a1;
+    border-color: rgba(14, 165, 233, 0.35);
+  }
+  [data-theme="dark"] .eco-bubble.gno, [data-theme="dark"] .eco-badge.gno { color: #6ee7b7; }
+  [data-theme="dark"] .eco-bubble.atomone, [data-theme="dark"] .eco-badge.atomone { color: #a5b4fc; }
+  [data-theme="dark"] .eco-bubble.gnosh, [data-theme="dark"] .eco-badge.gnosh { color: #fb923c; }
+  [data-theme="dark"] .eco-bubble.adena, [data-theme="dark"] .eco-badge.adena { color: #c4b5fd; }
+  [data-theme="dark"] .eco-bubble.gnoswap, [data-theme="dark"] .eco-badge.gnoswap { color: #7dd3fc; }
+</style>
+<!-- ECO-BUBBLES-END -->
 <!-- MOBILE-RESPONSIVE-FIX-START -->
 <style id="mobile-responsive-fix">
   /* Keep page width locked without breaking position:sticky */
@@ -1996,13 +2042,13 @@
 <!-- MOBILE-RESPONSIVE-FIX-END -->
 <!-- HUB-HEADER-PILL-START -->
 <style id="cp-hub-pill-css">
-  #cp-header-right {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 5px;
-    margin-left: auto;
-    flex-shrink: 0;
+  .header-utils {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
   }
   .cp-hub-pill {
     display: inline-flex;
@@ -2034,8 +2080,9 @@
     color: #14261e;
   }
   @media (max-width: 768px) {
-    #cp-header-right {
-      gap: 4px;
+    .header-utils {
+      margin-left: auto !important;
+      gap: 4px !important;
     }
     .cp-hub-pill {
       padding: 3px 8px;
@@ -2107,9 +2154,9 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
+        <a id="cp-hub-link" href="https://idox.studio" target="_blank" rel="noopener noreferrer" class="cp-hub-pill" title="Return to IDOX Hub (idox.studio)"><span>IDOX Hub</span><span aria-hidden="true">↗</span></a>
       </div>
-    </div>
-  <div id="cp-header-right"><a id="cp-hub-link" href="https://idox.studio" target="_blank" rel="noopener noreferrer" class="cp-hub-pill" title="Return to IDOX Hub (idox.studio)"><span>IDOX Hub</span><span aria-hidden="true">↗</span></a></div></header>
+    </div></header>
 
   <!-- =========================================================================
        3. TAB 1 — COMMUNITY PULSE
@@ -6689,51 +6736,5 @@
 })();
 </script>
 <!-- TICKER-MARQUEE-END -->
-<!-- ECO-BUBBLES-START -->
-<style id="cp-eco-bubbles-css">
-  .eco-bubble, .eco-badge, .repo-bubble {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.35;
-    border: 1px solid transparent;
-    white-space: nowrap;
-  }
-  .eco-bubble.gno, .eco-badge.gno, .badge-gno {
-    background: rgba(16, 185, 129, 0.14);
-    color: #047857;
-    border-color: rgba(16, 185, 129, 0.32);
-  }
-  .eco-bubble.atomone, .eco-badge.atomone, .badge-atomone {
-    background: rgba(79, 70, 229, 0.14);
-    color: #4338ca;
-    border-color: rgba(79, 70, 229, 0.32);
-  }
-  .eco-bubble.gnosh, .eco-badge.gnosh, .badge-gnosh {
-    background: rgba(217, 119, 66, 0.16);
-    color: #b45309;
-    border-color: rgba(217, 119, 66, 0.35);
-  }
-  .eco-bubble.adena, .eco-badge.adena, .badge-adena {
-    background: rgba(124, 58, 237, 0.16);
-    color: #6d28d9;
-    border-color: rgba(124, 58, 237, 0.35);
-  }
-  .eco-bubble.gnoswap, .eco-badge.gnoswap, .badge-gnoswap {
-    background: rgba(14, 165, 233, 0.16);
-    color: #0369a1;
-    border-color: rgba(14, 165, 233, 0.35);
-  }
-  [data-theme="dark"] .eco-bubble.gno, [data-theme="dark"] .eco-badge.gno { color: #6ee7b7; }
-  [data-theme="dark"] .eco-bubble.atomone, [data-theme="dark"] .eco-badge.atomone { color: #a5b4fc; }
-  [data-theme="dark"] .eco-bubble.gnosh, [data-theme="dark"] .eco-badge.gnosh { color: #fb923c; }
-  [data-theme="dark"] .eco-bubble.adena, [data-theme="dark"] .eco-badge.adena { color: #c4b5fd; }
-  [data-theme="dark"] .eco-bubble.gnoswap, [data-theme="dark"] .eco-badge.gnoswap { color: #7dd3fc; }
-</style>
-<!-- ECO-BUBBLES-END -->
 </body>
 </html>
