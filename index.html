@@ -2012,6 +2012,46 @@
   }
 </style>
 <!-- MOBILE-RESPONSIVE-FIX-END -->
+<!-- HUB-HEADER-PILL-START -->
+<style id="cp-hub-pill-css">
+  .cp-hub-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    background: #e7f0eb;
+    color: #1d3c2e;
+    border: 1px solid rgba(29, 60, 46, 0.22);
+    flex-shrink: 0;
+  }
+  .cp-hub-pill:hover {
+    background: #1d3c2e;
+    color: #f4efe6;
+  }
+  [data-theme="dark"] .cp-hub-pill {
+    background: rgba(167, 243, 208, 0.12);
+    color: #a7f3d0;
+    border-color: rgba(167, 243, 208, 0.28);
+  }
+  [data-theme="dark"] .cp-hub-pill:hover {
+    background: #a7f3d0;
+    color: #14261e;
+  }
+  @media (max-width: 768px) {
+    .cp-hub-pill {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      min-height: 34px;
+    }
+  }
+</style>
+<!-- HUB-HEADER-PILL-END -->
 </head>
 <body>
 
@@ -2077,7 +2117,8 @@
         </button>
       </div>
     </div>
-  </header>
+    <a id="cp-hub-link" href="https://idox.studio" target="_blank" rel="noopener noreferrer" class="cp-hub-pill" title="Return to IDOX Hub (idox.studio)"><span>IDOX Hub</span><span aria-hidden="true">↗</span></a>
+</header>
 
   <!-- =========================================================================
        3. TAB 1 — COMMUNITY PULSE
