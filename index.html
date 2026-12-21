@@ -6734,56 +6734,6 @@
   [data-theme="dark"] .eco-bubble.adena, [data-theme="dark"] .eco-badge.adena { color: #c4b5fd; }
   [data-theme="dark"] .eco-bubble.gnoswap, [data-theme="dark"] .eco-badge.gnoswap { color: #7dd3fc; }
 </style>
-<script id="cp-eco-bubbles-js">
-(function () {
-  const META = {
-    gno:     { label: "Gno.land", cls: "gno",     dot: "#10b981" },
-    atomone: { label: "AtomOne",  cls: "atomone", dot: "#4f46e5" },
-    gnosh:   { label: "Gnosh.ai", cls: "gnosh",   dot: "#d97742" },
-    adena:   { label: "Adena",    cls: "adena",   dot: "#7c3aed" },
-    gnoswap: { label: "GnoSwap",  cls: "gnoswap", dot: "#0ea5e9" },
-  };
-
-  function inferEcoFromHref(href) {
-    if (!href) return null;
-    const h = href.toLowerCase();
-    if (h.includes("gnosh-ai/gnosh") || h.includes("gnosh.ai")) return "gnosh";
-    if (h.includes("onbloc/adena-wallet")) return "adena";
-    if (h.includes("gnoswap-labs/gnoswap")) return "gnoswap";
-    if (h.includes("atomone-hub/atomone")) return "atomone";
-    if (h.includes("gnolang/gno")) return "gno";
-    return null;
-  }
-
-  window.cpEcoMeta = (eco) => META[eco] || { label: eco || "Ecosystem", cls: eco || "gno", dot: "#64748b" };
-
-  function syncBadges() {
-    document.querySelectorAll("article, .commit-card, .update-card, .feed-item, .card, li").forEach((card) => {
-      const link = card.querySelector('a[href*="github.com/"]');
-      if (!link) return;
-      const eco = inferEcoFromHref(link.href);
-      if (!eco) return;
-      const meta = META[eco];
-
-      card.querySelectorAll(".eco-badge, .eco-bubble, .badge, .pill").forEach((el) => {
-        const txt = (el.textContent || "").trim().toLowerCase();
-        if (txt === "atomone" || txt === "gno.land" || txt === "gnosh.ai" || txt === "adena" || txt === "gnoswap") {
-          el.classList.remove("gno", "atomone", "gnosh", "adena", "gnoswap", "badge-atone", "badge-gno");
-          el.classList.add("eco-bubble", meta.cls);
-          el.textContent = meta.label;
-        }
-      });
-    });
-  }
-
-  const boot = () => {
-    syncBadges();
-    const obs = new MutationObserver(() => syncBadges());
-    obs.observe(document.body, { childList: true, subtree: true });
-  };
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
-})();
-</script>
 <!-- ECO-BUBBLES-END -->
 </body>
 </html>
