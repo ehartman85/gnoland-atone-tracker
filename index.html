@@ -2050,6 +2050,15 @@
       min-height: 34px;
     }
   }
+
+  header .cp-hub-pill {
+    margin-left: auto;
+    order: 99;
+  }
+  header #settingsBtn + .cp-hub-pill,
+  header * > #settingsBtn + .cp-hub-pill {
+    margin-left: 0;
+  }
 </style>
 <!-- HUB-HEADER-PILL-END -->
 </head>
@@ -2117,8 +2126,8 @@
         </button>
       </div>
     </div>
-    <a id="cp-hub-link" href="https://idox.studio" target="_blank" rel="noopener noreferrer" class="cp-hub-pill" title="Return to IDOX Hub (idox.studio)"><span>IDOX Hub</span><span aria-hidden="true">↗</span></a>
-</header>
+
+  <a id="cp-hub-link" href="https://idox.studio" target="_blank" rel="noopener noreferrer" class="cp-hub-pill" title="Return to IDOX Hub (idox.studio)"><span>IDOX Hub</span><span aria-hidden="true">↗</span></a></header>
 
   <!-- =========================================================================
        3. TAB 1 — COMMUNITY PULSE
